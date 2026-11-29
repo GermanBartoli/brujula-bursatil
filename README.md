@@ -72,6 +72,14 @@ Los secretos de GitHub Actions son `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_I
 
 Se reutiliza el proyecto `brujula-bursatil`, con rama de producción `main` y binding de Workers AI `AI`. Se eligió Pages porque el token de la cuenta permite gestionar Pages, pero no el despliegue independiente de Workers. No hay una segunda integración Git de Cloudflare: GitHub Actions es la única automatización.
 
+El cupo de noticias usa la base `brujula-cuota-ia` enlazada como `CUOTA_IA`. Al preparar una base nueva, aplicá una vez la migración de noticias con una credencial que pueda escribir en D1 antes de publicar el Worker. El token del flujo de Pages se usa para el despliegue habitual.
+
+```powershell
+pnpm exec wrangler d1 execute brujula-cuota-ia --remote --file=migrations/0002_cuota_noticias.sql
+```
+
+Para probar las noticias en el entorno local, usá el mismo comando con `--local` en lugar de `--remote`.
+
 Para desplegar manualmente con el token y cuenta ya configurados en el entorno:
 
 ```powershell
