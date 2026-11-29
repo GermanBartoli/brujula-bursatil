@@ -8,7 +8,11 @@ import { totals } from "../src/portfolio.ts";
 import { parseOfficial } from "../worker/official.ts";
 import { summarizeNews } from "../worker/summary.ts";
 import worker from "../worker/index.ts";
-const env = { ASSETS: { fetch: async () => new Response() }, MARKETAUX_API_KEY: "prueba" };
+const env = {
+  ASSETS: { fetch: async () => new Response() },
+  MARKETAUX_API_KEY: "prueba",
+  CUOTA_IA: { prepare: () => ({ first: async () => ({ id: 1 }) }) } as unknown as D1Database,
+};
 
 test("Los tickers antiguos recuperan cotización sin cambiar moneda ni inventar bolsas", async () => {
   assert.equal(providerSymbol("OTROS:MEUD.PA"), "MEUD.PA");

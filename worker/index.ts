@@ -37,21 +37,27 @@ export class ApiError extends Error {
     this.status = status;
   }
 }
+async function reservarCupo(db: D1Database, servicio: "ia" | "noticias") {
+  const tabla = servicio === "ia" ? "cuota_ia" : "cuota_noticias";
+  const porMinuto = servicio === "ia" ? 10 : 20;
+  const porDia = servicio === "ia" ? 100 : 80;
+  return db.prepare(`
+    INSERT INTO ${tabla} VALUES (1, unixepoch()/60, 1, unixepoch()/86400, 1)
+    ON CONFLICT(id) DO UPDATE SET
+      llamadas_minuto = CASE WHEN minuto = excluded.minuto THEN llamadas_minuto+1 ELSE 1 END,
+      llamadas_dia = CASE WHEN dia = excluded.dia THEN llamadas_dia+1 ELSE 1 END,
+      minuto = excluded.minuto, dia = excluded.dia
+    WHERE (minuto <> excluded.minuto OR llamadas_minuto < ${porMinuto})
+      AND (dia <> excluded.dia OR llamadas_dia < ${porDia})
+    RETURNING id
+  `).first();
+}
 export function iaConCupo(env: Env) {
   return {
     async run(modelo: string, entrada: unknown) {
       if (!env.AI || !env.CUOTA_IA)
         throw new ApiError(503, "El análisis con IA no está disponible.");
-      const reserva = await env.CUOTA_IA.prepare(`
-        INSERT INTO cuota_ia VALUES (1, unixepoch()/60, 1, unixepoch()/86400, 1)
-        ON CONFLICT(id) DO UPDATE SET
-          llamadas_minuto = CASE WHEN minuto = excluded.minuto THEN llamadas_minuto+1 ELSE 1 END,
-          llamadas_dia = CASE WHEN dia = excluded.dia THEN llamadas_dia+1 ELSE 1 END,
-          minuto = excluded.minuto, dia = excluded.dia
-        WHERE (minuto <> excluded.minuto OR llamadas_minuto < 10)
-          AND (dia <> excluded.dia OR llamadas_dia < 100)
-        RETURNING id
-      `).first();
+      const reserva = await reservarCupo(env.CUOTA_IA, "ia");
       if (!reserva) throw new ApiError(429, "Se alcanzó el cupo compartido de IA por minuto o por día.");
       return env.AI.run(modelo, entrada);
     },
@@ -180,6 +186,10 @@ export async function marketaux(
     for (const [key, value] of Object.entries(params))
       url.searchParams.set(key, value);
     url.searchParams.set("api_token", keys[i]);
+    if (!env.CUOTA_IA)
+      throw new ApiError(503, "No se puede comprobar el cupo compartido de noticias.");
+    if (!await reservarCupo(env.CUOTA_IA, "noticias"))
+      throw new ApiError(429, "Se alcanzó el cupo compartido de noticias por minuto o por día.");
     const r = await fetcher(url, { signal: AbortSignal.timeout(8000) });
     let data: any;
     try {

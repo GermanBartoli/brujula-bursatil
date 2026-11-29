@@ -14,6 +14,7 @@ import worker, {
 } from "../worker/index.ts";
 const env: Env = {
   ASSETS: { fetch: async () => new Response("app") },
+  CUOTA_IA: { prepare: () => ({ first: async () => ({ id: 1 }) }) } as unknown as D1Database,
   MARKETAUX_API_KEY: "secreto-prueba",
   MARKETAUX_API_KEY_BACKUP: "respaldo-prueba",
 };
@@ -344,4 +345,30 @@ test("el cupo global cuenta llamadas reales por minuto y día UTC", async () => 
   db.exec("UPDATE cuota_ia SET minuto=minuto-1, dia=dia-1");
   await ia.run("prueba", {});
   assert.equal(llamadas, 12);
+});
+
+test("comparte la cuota de noticias entre rutas y cuenta cada reintento", async () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(readFileSync(new URL("../migrations/0002_cuota_noticias.sql", import.meta.url), "utf8"));
+    const binding = { prepare: (sql: string) => ({ first: async () => db.prepare(sql).get() }) };
+    const entorno = { ...env, CUOTA_IA: binding as unknown as D1Database };
+    let llamadas = 0;
+    const proveedor = async () => {
+      llamadas++;
+      return Response.json(llamadas === 20 ? { error: { code: "rate_limit_reached" } } : { data: [] });
+    };
+    await Promise.all(Array.from({ length: 19 }, () => marketaux(entorno, "news/all", {}, proveedor)));
+    await assert.rejects(marketaux(entorno, "entity/search", {}, proveedor), { status: 429 });
+    assert.equal(llamadas, 20);
+    db.exec("UPDATE cuota_noticias SET minuto=minuto-1, llamadas_dia=79");
+    await marketaux(entorno, "entity/search", {}, proveedor);
+    await assert.rejects(marketaux(entorno, "news/all", {}, proveedor), { status: 429 });
+    db.exec("UPDATE cuota_noticias SET dia=dia-1");
+    await marketaux(entorno, "news/all", {}, proveedor);
+    await assert.rejects(marketaux({ ...env, CUOTA_IA: undefined }, "news/all", {}, proveedor), { status: 503 });
+    assert.equal(llamadas, 22);
+  } finally {
+    db.close();
+  }
 });

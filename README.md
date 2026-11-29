@@ -111,6 +111,8 @@ Las noticias permiten elegir inglés (predeterminado), español o ambos idiomas 
 
 La cartera, los costos y cantidades se guardan en `localStorage`. El análisis de perfil, solicitado por el usuario, envía símbolos, bolsas, sectores, divisas, etiquetas de riesgo y pesos porcentuales a Workers AI; no envía cantidades ni importes. Los símbolos consultados sí se envían a la API. Los widgets conectan el navegador con TradingView. Los respaldos contienen datos personales de cartera y no se sincronizan automáticamente entre dispositivos.
 
+Marketaux tiene un cupo compartido de 20 intentos por minuto y 80 por día UTC. D1 reserva cada consulta real, incluidos los reintentos con otra clave. Las respuestas en caché y las fuentes alternativas no consumen ese cupo.
+
 La API utiliza caché compartida por centro de datos: cinco minutos para cotizaciones, treinta minutos para noticias y un día para búsquedas y análisis. Se prioriza la clave de respaldo, luego la tercera y finalmente la original ante cuota agotada o límite de consultas; no se rotan credenciales inválidas. La caché de noticias es por empresa y página, reutilizable entre listas y selección individual. El navegador también conserva los resultados durante treinta minutos en la sesión; las consultas simultáneas idénticas se agrupan. Los fallos parciales se indican y no se guardan en esa caché. Las claves y errores privados del proveedor no se devuelven al navegador.
 
 El análisis de noticias acepta únicamente identificadores de noticias previamente consultadas y almacenadas; no permite enviar prompts arbitrarios ni descargar URLs indicadas por el cliente. Conserva los límites por IP e instancia y comparte un contador D1 entre las funciones que usan el modelo.

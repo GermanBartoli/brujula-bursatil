@@ -40,5 +40,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name brujula-bursatil --branch main
+          command: |
+            d1 execute brujula-cuota-ia --remote --file=migrations/0002_cuota_noticias.sql
+            pages deploy dist --project-name brujula-bursatil --branch main
           packageManager: pnpm
