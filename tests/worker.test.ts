@@ -372,3 +372,31 @@ test("comparte la cuota de noticias entre rutas y cuenta cada reintento", async 
     db.close();
   }
 });
+
+test("El catálogo puede terminar mientras otra solicitud de mercado sigue pendiente", async t => {
+  let desbloquear!: () => void;
+  const bloqueo = new Promise<void>(resolver => { desbloquear = resolver; });
+  let primera = true;
+  t.mock.method(globalThis, "fetch", async (entrada: URL | string) => {
+    if (primera) {
+      primera = false;
+      await bloqueo;
+    }
+    return Response.json(new URL(entrada).hostname === "dolarapi.com" ? { venta: 1200 } : []);
+  });
+  const origen = "https://consultas.example";
+  const mercado = worker.fetch(new Request(origen + "/api/market"), env);
+  let terminoElCatalogo = false;
+  const catalogo = worker.fetch(new Request(origen + "/api/catalog"), env).then(respuesta => {
+    terminoElCatalogo = true;
+    return respuesta;
+  });
+  try {
+    await new Promise<void>(resolver => setImmediate(resolver));
+    assert.ok(terminoElCatalogo);
+  } finally {
+    desbloquear();
+    await mercado;
+  }
+  assert.equal((await catalogo).status, 200);
+});

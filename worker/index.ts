@@ -130,9 +130,7 @@ async function cached<T>(
   } catch (error) {
     if (!origenCacheOpcional) throw error;
   }
-  const active = pending.get(request.url);
-  if (active) return active as Promise<T>;
-  const task = (async () => {
+  const cargar = async () => {
     const data = await producer();
     if (c) {
       const respuesta = Response.json(data, {
@@ -145,7 +143,12 @@ async function cached<T>(
       }
     }
     return data;
-  })();
+  };
+  // Las consultas de mercado pertenecen a la solicitud que abrió sus conexiones.
+  if (origenCacheOpcional) return cargar();
+  const active = pending.get(request.url);
+  if (active) return active as Promise<T>;
+  const task = cargar();
   pending.set(request.url, task);
   try {
     return await task;
