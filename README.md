@@ -1,11 +1,24 @@
-# Brújula Bursátil
+<p align="center"><img src="public/favicon.svg" alt="Brújula Bursátil" width="104" /></p>
 
-**Tu espacio para seguir instrumentos, leer noticias y registrar una cartera multimoneda en el navegador.**
+<h1 align="center">Brújula Bursátil</h1>
 
-[![Repositorio](https://img.shields.io/badge/GitHub-GermanBartoli-181717?logo=github)](https://github.com/GermanBartoli/brujula-bursatil)
-[![Verificaciones](https://github.com/GermanBartoli/brujula-bursatil/actions/workflows/deploy.yml/badge.svg)](https://github.com/GermanBartoli/brujula-bursatil/actions/workflows/deploy.yml)
+<p align="center"><strong>Tu espacio para seguir instrumentos, leer noticias y registrar una cartera multimoneda en el navegador.</strong></p>
 
-[Abrir en Cloudflare](https://brujula-bursatil.pages.dev/) · [Empezar](#primeros-pasos) · [Mapa del repositorio](#mapa-del-repositorio) · [Autoría](#autoría-de-esta-documentación)
+<p align="center">
+  <a href="https://github.com/GermanBartoli/brujula-bursatil/releases"><img src="https://img.shields.io/github/v/release/GermanBartoli/brujula-bursatil?label=versión&amp;style=flat-square&amp;color=176e57" alt="Última versión publicada" /></a>
+  <img src="https://img.shields.io/badge/Proyecto-React-176e57?style=flat-square" alt="Proyecto · React" />
+  <img src="https://img.shields.io/badge/Funci%C3%B3n-Cartera%20multimoneda-176e57?style=flat-square" alt="Función · Cartera multimoneda" />
+  <img src="https://img.shields.io/badge/Funci%C3%B3n-Acciones%20y%20CEDEARs-176e57?style=flat-square" alt="Función · Acciones y CEDEARs" />
+  <a href="https://github.com/GermanBartoli/brujula-bursatil"><img src="https://img.shields.io/badge/GitHub-GermanBartoli-181717?logo=github" alt="Repositorio" /></a>
+  <a href="https://github.com/GermanBartoli/brujula-bursatil/actions/workflows/deploy.yml"><img src="https://github.com/GermanBartoli/brujula-bursatil/actions/workflows/deploy.yml/badge.svg" alt="Verificaciones" /></a>
+</p>
+
+<p align="center">
+  <a href="https://brujula-bursatil.pages.dev/">Abrir en Cloudflare</a> ·
+  <a href="#primeros-pasos">Empezar</a> ·
+  <a href="#mapa-del-repositorio">Mapa del repositorio</a> ·
+  <a href="#autoría-de-esta-documentación">Autoría</a>
+</p>
 
 ![Vista del proyecto: Brújula Bursátil](docs/images/vista-actual.jpg)
 
