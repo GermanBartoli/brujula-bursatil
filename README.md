@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://github.com/GermanBartoli/brujula-bursatil/releases"><img src="https://img.shields.io/github/v/release/GermanBartoli/brujula-bursatil?label=versi%C3%B3n&amp;style=flat-square&amp;color=176e57" alt="Última versión publicada" /></a>
-  <img src="https://img.shields.io/badge/Proyecto-React-176e57?style=flat-square" alt="Proyecto · React" />
+  <img src="https://img.shields.io/badge/Tecnolog%C3%ADa-React%20%2B%20TypeScript-176e57?style=flat-square" alt="Tecnología · React + TypeScript" />
   <img src="https://img.shields.io/badge/Funci%C3%B3n-Cartera%20multimoneda-176e57?style=flat-square" alt="Función · Cartera multimoneda" />
   <img src="https://img.shields.io/badge/Funci%C3%B3n-Acciones%20y%20CEDEARs-176e57?style=flat-square" alt="Función · Acciones y CEDEARs" />
   <a href="https://github.com/GermanBartoli/brujula-bursatil"><img src="https://img.shields.io/badge/GitHub-GermanBartoli-181717?logo=github" alt="Repositorio" /></a>
