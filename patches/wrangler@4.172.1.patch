@@ -1,0 +1,13 @@
+diff --git a/wrangler-dist/cli.js b/wrangler-dist/cli.js
+index 509f6327a5f020c47b31fdaa2c9a0a0057d294ee..08a5035a8268ca536db2cb61e31d96b7d8090912 100644
+--- a/wrangler-dist/cli.js
++++ b/wrangler-dist/cli.js
+@@ -45,7 +45,7 @@ var __toESM$1 = (mod, isNodeMode, target) => (target = mod != null ? __create$1(
+ 	enumerable: true
+ }) : target, mod));
+ var __toCommonJS = (mod) => __hasOwnProp$1.call(mod, "module.exports") ? mod["module.exports"] : __copyProps$1(__defProp$2({}, "__esModule", { value: true }), mod);
+-require("cloudflare/shims/web");
++
+ let node_process = require("node:process");
+ let node_fs = require("node:fs");
+ let node_path = require("node:path");

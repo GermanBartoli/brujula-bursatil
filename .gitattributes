@@ -2,3 +2,4 @@
 *.png binary
 *.jpg binary
 *.yaml text eol=crlf
+patches/*.patch text eol=lf whitespace=-space-before-tab
