@@ -2,6 +2,7 @@ allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAgeExclude:
+  - '@rolldown/pluginutils@1.1.2'
   - '@cloudflare/workerd-darwin-64@1.20261109.1'
   - '@cloudflare/workerd-darwin-arm64@1.20261109.1'
   - '@cloudflare/workerd-linux-64@1.20261109.1'
