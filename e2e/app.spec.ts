@@ -88,6 +88,29 @@ test("Registra una posición, persiste al recargar y exporta respaldo", async ({
   await page.getByRole("button", { name: "Exportar respaldo" }).click();
   expect((await download).suggestedFilename()).toMatch(/brujula-respaldo/);
 });
+test("La barra lateral y el radar se distinguen y el menú devuelve el foco", async ({ page }) => {
+  const radar = page.getByRole("complementary", { name: "Tu radar" });
+  await expect(radar).toBeVisible();
+  const menu = page.getByRole("complementary", { name: "Espacio personal" });
+  const abrir = page.getByRole("button", { name: "Abrir menú" });
+  if (await abrir.isVisible()) {
+    await abrir.press("Enter");
+    await expect(menu.getByRole("navigation")).toBeVisible();
+    await expect(menu.locator("nav button.active")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(abrir).toBeFocused();
+  } else {
+    await expect(menu).toBeVisible();
+    await expect(page.getByRole("complementary")).toHaveCount(2);
+  }
+});
+test("El aviso sin coincidencias pertenece a los resultados del mercado", async ({ page }) => {
+  await page.goto("/mercados");
+  await page.getByLabel("Buscar acciones", { exact: true }).fill("sin-coincidencias-de-prueba");
+  await expect(page.getByRole("heading", { name: "Resultados de la búsqueda", level: 2 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "No encontramos coincidencias", level: 3 })).toBeVisible();
+});
 test("La pantalla no desborda horizontalmente y el buscador es accesible por teclado", async ({
   page,
 }) => {
@@ -99,12 +122,12 @@ test("La pantalla no desborda horizontalmente y el buscador es accesible por tec
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await page
-    .getByRole("button", { name: "Agregar acción", exact: true })
-    .click();
+  const agregar = page.getByRole("button", { name: "Agregar acción", exact: true });
+  await agregar.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(agregar).toBeFocused();
 });
 test("Importa un respaldo con confirmación y conserva los datos ante un archivo inválido", async ({
   page,

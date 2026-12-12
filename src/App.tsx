@@ -1149,7 +1149,7 @@ export default function App() {
     <div className="app">
       <a className="salto-contenido" href="#contenido">Saltar al contenido</a>
 
-      <aside id="menu-principal" className={`sidebar ${mobile ? "open" : ""}`}>
+      <aside id="menu-principal" aria-label="Espacio personal" className={`sidebar ${mobile ? "open" : ""}`}>
         <a
           className="brand"
           href="#"
@@ -1401,10 +1401,7 @@ export default function App() {
               </p>
             </div>
             <div className="heading-actions">
-              <div
-                className="currency-switch"
-                aria-label="Moneda de referencia"
-              >
+              <div className="currency-switch">
                 <select
                   aria-label="Moneda final de la cartera"
                   value={data.currency}
@@ -1593,10 +1590,10 @@ export default function App() {
                     </div>
                   )}
                 </section>
-                <aside className="radar-side">
+                <aside className="radar-side" aria-labelledby="titulo-radar">
                   <section className="panel radar-panel">
                     <div className="section-head">
-                      <h2>Tu radar</h2>
+                      <h2 id="titulo-radar">Tu radar</h2>
                       <button
                         className="icon-btn"
                         aria-label="Añadir al radar"
@@ -1797,6 +1794,7 @@ export default function App() {
                   {searchError} Se muestran coincidencias del catálogo local.
                 </p>
               )}
+              <h2 className="sr-only">Resultados de la búsqueda</h2>
               {shownAssets.length ? (
                 assetTable(shownAssets)
               ) : (
