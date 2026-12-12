@@ -45,10 +45,6 @@ export default function TradingWidget({
     const container = ref.current;
     if (!container) return;
     container.replaceChildren();
-    const widget = document.createElement("div");
-    widget.className = "tradingview-widget-container__widget";
-    container.appendChild(widget);
-    const script = document.createElement("script");
     const file =
       kind === "chart"
         ? "advanced-chart"
@@ -59,8 +55,6 @@ export default function TradingWidget({
             : kind === "technical"
               ? "technical-analysis"
               : "symbol-profile";
-    script.src = `https://s3.tradingview.com/external-embedding/embed-widget-${file}.js`;
-    script.async = true;
     const options =
       kind === "chart"
         ? {
@@ -70,7 +64,6 @@ export default function TradingWidget({
             timezone: "America/Argentina/Buenos_Aires",
             theme,
             style: "1",
-            locale: "es",
             allow_symbol_change: true,
             calendar: true,
             hide_side_toolbar: false,
@@ -82,7 +75,6 @@ export default function TradingWidget({
               height: "600",
               colorTheme: theme,
               isTransparent: false,
-              locale: "es",
               importanceFilter: "0,1",
               countryFilter: "us,ar,eu,gb,de,fr,nl,jp,cn,hk,in",
             }
@@ -94,14 +86,30 @@ export default function TradingWidget({
               interval: "1D",
               colorTheme: theme,
               isTransparent: false,
-              symbol,
-              locale: "es",
+              ...(kind === "profile" ? {} : { symbol }),
             };
-    script.textContent = JSON.stringify(options);
+    // El contenido externo se ejecuta en su propio origen, separado de la cartera.
+    const url = new URL(`https://www.tradingview-widget.com/embed-widget/${file}/`);
+    url.searchParams.set("locale", "es");
+    if (kind === "profile") url.searchParams.set("symbol", symbol);
+    url.hash = encodeURIComponent(JSON.stringify(options));
+    const marco = document.createElement("iframe");
+    const titulos = {
+      chart: "Gráfico de " + symbol,
+      calendar: "Calendario económico",
+      financials: "Datos fundamentales de " + symbol,
+      technical: "Análisis técnico de " + symbol,
+      profile: "Perfil de " + symbol,
+    };
+    marco.title = titulos[kind] + " · TradingView";
+    marco.referrerPolicy = "origin";
+    marco.sandbox.add("allow-scripts", "allow-same-origin", "allow-popups");
+    marco.style.cssText = "display:block;width:100%;height:100%;border:0";
     const observador = new IntersectionObserver(entradas => {
       if (!entradas.some(entrada => entrada.isIntersecting)) return;
       observador.disconnect();
-      container.appendChild(script);
+      marco.src = url.href;
+      container.appendChild(marco);
     });
     observador.observe(container);
     return () => {

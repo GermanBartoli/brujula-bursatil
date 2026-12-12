@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { catalog, cedearSeeds } from "../src/catalog";
 import { emptyData } from "../src/portfolio";
 
@@ -6,7 +6,7 @@ test("Dos pestañas sincronizan sus cambios sin reemplazar listas ajenas", async
   await page.goto("/ajustes");
   const other = await context.newPage();
   await other.route("**/api/**", route => route.fulfill({ json: { data: [], warnings: [] } }));
-  await other.route("https://s3.tradingview.com/**", route => route.abort());
+  await other.route("https://www.tradingview-widget.com/embed-widget/**", route => route.abort());
   await other.goto("/ajustes");
   await page.getByLabel("Nombre de la lista").fill("Primera pestaña");
   await other.getByLabel("Nombre de la lista").fill("Segunda pestaña");
@@ -59,7 +59,7 @@ test.beforeEach(async ({ page }) => {
             : { data: [], hasMore: false };
     await route.fulfill({ json: body });
   });
-  await page.route("https://s3.tradingview.com/**", (route) => route.abort());
+  await page.route("https://www.tradingview-widget.com/embed-widget/**", (route) => route.abort());
   await page.goto("/");
 });
 test("Registra una posición, persiste al recargar y exporta respaldo", async ({
@@ -186,8 +186,37 @@ test("Permite analizar otro ticker sin registrar una posición", async ({ page }
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page).toHaveURL(/\/analisis$/);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("brujula-bursatil:v1")!).positions)).toHaveLength(0);
-  await page.locator('.widget-financials').scrollIntoViewIfNeeded();
-  await expect.poll(() => page.locator('.widget-financials script').textContent()).toContain('NASDAQ:AAPL');
-  await page.locator('.widget-technical').scrollIntoViewIfNeeded();
-  await expect.poll(() => page.locator('.widget-technical script').textContent()).toContain('NASDAQ:AAPL');
+  const fundamentos = await leerMarco(page, "financials", "financials");
+  expect(fundamentos.opciones.symbol).toBe("NASDAQ:AAPL");
+  const tecnico = await leerMarco(page, "technical", "technical-analysis");
+  expect(tecnico.opciones.symbol).toBe("NASDAQ:AAPL");
+});
+
+async function leerMarco(page: Page, tipo: string, recurso: string) {
+  const contenedor = page.locator(".widget-" + tipo + " .tradingview-widget-container");
+  await contenedor.scrollIntoViewIfNeeded();
+  const marco = contenedor.locator("iframe");
+  await expect(marco).toBeVisible();
+  await expect(marco).toHaveAttribute("title", /.+ · TradingView/);
+  await expect(marco).toHaveAttribute("referrerpolicy", "origin");
+  const url = new URL((await marco.getAttribute("src"))!);
+  expect(url.origin).toBe("https://www.tradingview-widget.com");
+  expect(url.pathname).toBe("/embed-widget/" + recurso + "/");
+  expect(url.searchParams.get("locale")).toBe("es");
+  return { url, opciones: JSON.parse(decodeURIComponent(url.hash.slice(1))) };
+}
+
+test("El gráfico de TradingView se integra en un marco externo sin scripts en la cartera", async ({ page }) => {
+  const { opciones } = await leerMarco(page, "chart", "advanced-chart");
+  expect(opciones.symbol).toBeTruthy();
+  expect(opciones.interval).toBe("D");
+  await expect(page.locator('script[src*="tradingview"]')).toHaveCount(0);
+});
+
+test("El calendario y el perfil mantienen su configuración en marcos separados", async ({ page }) => {
+  await page.goto("/calendario");
+  const calendario = await leerMarco(page, "calendar", "events");
+  expect(calendario.opciones.countryFilter.split(",")).toContain("ar");
+  const perfil = await leerMarco(page, "profile", "symbol-profile");
+  expect(perfil.url.searchParams.get("symbol")).toBeTruthy();
 });

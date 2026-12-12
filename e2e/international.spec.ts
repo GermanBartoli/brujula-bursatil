@@ -10,7 +10,7 @@ async function go(page: Page, name: string) {
     .click();
 }
 test.beforeEach(async ({ page }) => {
-  await page.route("https://s3.tradingview.com/**", (r) => r.abort());
+  await page.route("https://www.tradingview-widget.com/embed-widget/**", (r) => r.abort());
   await page.route("**/api/**", async (r) => {
     const url = new URL(r.request().url());
     const body =

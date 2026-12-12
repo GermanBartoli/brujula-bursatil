@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { catalog } from "../src/catalog";
 
 test("ETF activa contexto, permite elegir sector y conserva fuentes personalizadas", async ({ page }) => {
-  await page.route("https://s3.tradingview.com/**", r => r.abort());
+  await page.route("https://www.tradingview-widget.com/embed-widget/**", r => r.abort());
   const requests: URL[] = [];
   await page.route("**/api/**", async r => {
     const u = new URL(r.request().url());
