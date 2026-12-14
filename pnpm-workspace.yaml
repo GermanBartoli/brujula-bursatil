@@ -4,12 +4,12 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "ws@8.23.2"
   - '@rolldown/pluginutils@1.1.2'
-  - "@cloudflare/workerd-darwin-64@1.20261109.1 || 1.20261208.1 || 1.20261210.1"
-  - "@cloudflare/workerd-darwin-arm64@1.20261109.1 || 1.20261208.1 || 1.20261210.1"
-  - "@cloudflare/workerd-linux-64@1.20261109.1 || 1.20261208.1 || 1.20261210.1"
-  - "@cloudflare/workerd-linux-arm64@1.20261109.1 || 1.20261208.1 || 1.20261210.1"
-  - "@cloudflare/workerd-windows-64@1.20261109.1 || 1.20261208.1 || 1.20261210.1"
-  - "@cloudflare/workers-types@5.20261109.1 || 5.20261118.1 || 5.20261120.1 || 5.20261124.2 || 5.20261129.1 || 5.20261207.1 || 5.20261208.1 || 5.20261210.1"
+  - "@cloudflare/workerd-darwin-64@1.20261109.1 || 1.20261208.1 || 1.20261211.1"
+  - "@cloudflare/workerd-darwin-arm64@1.20261109.1 || 1.20261208.1 || 1.20261211.1"
+  - "@cloudflare/workerd-linux-64@1.20261109.1 || 1.20261208.1 || 1.20261211.1"
+  - "@cloudflare/workerd-linux-arm64@1.20261109.1 || 1.20261208.1 || 1.20261211.1"
+  - "@cloudflare/workerd-windows-64@1.20261109.1 || 1.20261208.1 || 1.20261211.1"
+  - "@cloudflare/workers-types@5.20261109.1 || 5.20261118.1 || 5.20261120.1 || 5.20261124.2 || 5.20261129.1 || 5.20261207.1 || 5.20261208.1 || 5.20261211.1"
   - "@rolldown/binding-android-arm-eabi@1.2.18 || 1.5.0"
   - "@rolldown/binding-android-arm64@1.2.18 || 1.5.0"
   - "@rolldown/binding-darwin-arm64@1.2.18 || 1.5.0"
@@ -28,8 +28,8 @@ minimumReleaseAgeExclude:
   - '@vitejs/plugin-react@6.3.0'
   - miniflare@5.20261109.0-beta || 5.20261117.0-beta || 5.20261123.1-beta || 5.20261127.1-beta || 5.20261129.0-beta || 5.20261207.1
   - rolldown@1.2.18 || 1.5.0
-  - vite@8.3.7 || 8.4.2
-  - workerd@1.20261109.1 || 1.20261208.1 || 1.20261210.1
+  - vite@8.3.7 || 8.4.3
+  - workerd@1.20261109.1 || 1.20261208.1 || 1.20261211.1
   - wrangler@4.159.0 || 4.164.0 || 4.168.0 || 4.169.1 || 4.170.0 || 4.172.1
   - lucide-react@1.74.0 || 1.77.0 || 1.79.0 || 1.80.0 || 1.84.0 || 1.85.0 || 1.89.0 || 1.91.0
   - '@types/node@26.6.7 || 26.6.12'
@@ -38,6 +38,7 @@ minimumReleaseAgeExclude:
   - devtools-protocol@0.0.1770789
   - "@rolldown/binding-wasm32-wasi@1.5.0"
   - postcss@8.5.35
+  - "@oxc-project/types@0.163.0"
 
 overrides:
   postcss: 8.5.35
@@ -45,11 +46,11 @@ overrides:
   # Wrangler fija el SDK anterior. El parche elimina la carga del adaptador web retirado en la versión 7.
   "@types/node@26.6.12>undici-types": 8.14.1
   "wrangler@4.173.1>cloudflare": 7.5.0
-  workerd: 1.20261210.1
+  workerd: 1.20261211.1
   "wrangler@4.173.1>devtools-protocol": 0.0.1770789
-  "@cloudflare/workers-types": "5.20261210.1"
+  "@cloudflare/workers-types": "5.20261211.1"
   "@jridgewell/trace-mapping": "0.3.31"
-  "@oxc-project/types": "0.162.0"
+  "@oxc-project/types": "0.163.0"
   "@sindresorhus/is": "8.1.0"
   "@speed-highlight/core": "2.2.3"
   "@types/ws": "8.18.2"
