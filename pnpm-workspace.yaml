@@ -33,7 +33,7 @@ minimumReleaseAgeExclude:
   - wrangler@4.159.0 || 4.164.0 || 4.168.0 || 4.169.1 || 4.170.0 || 4.172.1
   - lucide-react@1.74.0 || 1.77.0 || 1.79.0 || 1.80.0 || 1.84.0 || 1.85.0 || 1.89.0 || 1.91.0
   - '@types/node@26.6.7 || 26.6.12'
-  - '@types/react@19.3.1 || 19.3.3'
+  - "@types/react@19.3.1 || 19.3.3 || 19.3.4"
   - '@cloudflare/workers-utils@0.59.0 || 0.60.0 || 0.63.0'
   - devtools-protocol@0.0.1770789
   - "@rolldown/binding-wasm32-wasi@1.5.0"
