@@ -2,7 +2,7 @@ allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAgeExclude:
-  - "ws@8.23.2 || 8.23.3"
+  - "ws@8.23.2 || 8.23.3 || 8.23.4"
   - '@rolldown/pluginutils@1.1.2'
   - "@cloudflare/workerd-darwin-64@1.20261109.1 || 1.20261208.1 || 1.20261211.1 || 1.20261217.1"
   - "@cloudflare/workerd-darwin-arm64@1.20261109.1 || 1.20261208.1 || 1.20261211.1 || 1.20261217.1"
@@ -35,7 +35,7 @@ minimumReleaseAgeExclude:
   - '@types/node@26.6.7 || 26.6.12'
   - "@types/react@19.3.1 || 19.3.3 || 19.3.4"
   - '@cloudflare/workers-utils@0.59.0 || 0.60.0 || 0.63.0 || 0.65.0 || 0.67.0'
-  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173
+  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351
   - "@rolldown/binding-wasm32-wasi@1.5.0 || 1.5.1"
   - postcss@8.5.35
   - "@oxc-project/types@0.163.0"
@@ -72,7 +72,7 @@ overrides:
   "@types/node@26.6.12>undici-types": 8.14.1
   "wrangler@4.176.0>cloudflare": 7.5.0
   workerd: 1.20261217.1
-  "wrangler@4.176.0>devtools-protocol": 0.0.1777173
+  "wrangler@4.176.0>devtools-protocol": 0.0.1778351
   "@cloudflare/workers-types": "5.20261217.1"
   "@jridgewell/trace-mapping": "0.3.31"
   "@oxc-project/types": "0.163.0"
@@ -88,7 +88,7 @@ overrides:
   "sharp": "0.35.6"
   "supports-color": "11.0.0"
   "undici": "8.14.1"
-  "ws": "8.23.3"
+  "ws": "8.23.4"
   "youch": "4.1.1"
   "zod": "4.6.7"
 patchedDependencies:
