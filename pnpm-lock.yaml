@@ -187,7 +187,7 @@ overrides:
   '@types/node@26.6.12>undici-types': 8.14.1
   wrangler@4.176.0>cloudflare: 7.5.0
   workerd: 1.20261217.1
-  wrangler@4.176.0>devtools-protocol: 0.0.1778351
+  wrangler@4.176.0>devtools-protocol: 0.0.1778591
   '@cloudflare/workers-types': 5.20261217.1
   '@jridgewell/trace-mapping': 0.3.31
   '@oxc-project/types': 0.163.0
@@ -1057,8 +1057,8 @@ packages:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
 
-  devtools-protocol@0.0.1778351:
-    resolution: {integrity: sha512-5OnXmMeyq6xDymZ0pUUU1oQ8hBFb9Rle3LhPWBuXj7POCmMr+3WSoUikA/1uC7IR7JslyEI7+T9BodrPe5yy4g==}
+  devtools-protocol@0.0.1778591:
+    resolution: {integrity: sha512-IQYSeGC0xn+izmVtyvpNzgvsPZsT2TqFZtBTuGhhG6EDe+HBHDiMhQfHLWoRQMMz1kq2upmB5q3WIkPmL5fB+Q==}
 
   dotenv@18.0.10:
     resolution: {integrity: sha512-89FAA1xchzK2mxVWdr5F/0rldwiueXs6zJM86rO66EzekR1iBdiXRthyG+m5GvkJaFH3C2LESzamTkgndmLT2A==}
@@ -1865,7 +1865,7 @@ snapshots:
 
   detect-libc@2.1.2: {}
 
-  devtools-protocol@0.0.1778351: {}
+  devtools-protocol@0.0.1778591: {}
 
   dotenv@18.0.10: {}
 
@@ -2163,7 +2163,7 @@ snapshots:
       '@cspotcode/source-map-support': 0.8.1
       '@types/yargs': 17.0.35
       cloudflare: 7.5.0
-      devtools-protocol: 0.0.1778351
+      devtools-protocol: 0.0.1778591
       esbuild: 0.28.2
       miniflare: 5.20261216.0(@types/node@26.6.12)
       path-to-regexp: 9.0.1

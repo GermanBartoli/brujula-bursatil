@@ -35,7 +35,7 @@ minimumReleaseAgeExclude:
   - '@types/node@26.6.7 || 26.6.12'
   - "@types/react@19.3.1 || 19.3.3 || 19.3.4"
   - '@cloudflare/workers-utils@0.59.0 || 0.60.0 || 0.63.0 || 0.65.0 || 0.67.0'
-  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351
+  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351 || 0.0.1778591
   - "@rolldown/binding-wasm32-wasi@1.5.0 || 1.5.1"
   - postcss@8.5.35
   - "@oxc-project/types@0.163.0"
@@ -72,7 +72,7 @@ overrides:
   "@types/node@26.6.12>undici-types": 8.14.1
   "wrangler@4.176.0>cloudflare": 7.5.0
   workerd: 1.20261217.1
-  "wrangler@4.176.0>devtools-protocol": 0.0.1778351
+  "wrangler@4.176.0>devtools-protocol": 0.0.1778591
   "@cloudflare/workers-types": "5.20261217.1"
   "@jridgewell/trace-mapping": "0.3.31"
   "@oxc-project/types": "0.163.0"
