@@ -12,7 +12,7 @@
     "deploy": "pnpm run build && wrangler pages deploy dist --project-name brujula-bursatil --branch main"
   },
   "dependencies": {
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -23,11 +23,11 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
-    "wrangler": "^4.176.2"
+    "wrangler": "^4.177.0"
   },
   "packageManager": "pnpm@12.30.1"
 }

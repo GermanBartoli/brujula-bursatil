@@ -2,12 +2,12 @@ allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAgeExclude:
-  - 'vite@8.4.5'
-  - 'miniflare@5.20261217.1'
+  - vite@8.3.7 || 8.4.3 || 8.4.5
+  - miniflare@5.20261109.0-beta || 5.20261117.0-beta || 5.20261123.1-beta || 5.20261127.1-beta || 5.20261129.0-beta || 5.20261207.1 || 5.20261210.0 || 5.20261216.0 || 5.20261217.1
   - 'magic-string@1.5.2'
-  - '@oxc-project/types@0.164.0'
-  - '@cloudflare/workers-utils@0.67.1'
-  - 'wrangler@4.176.2'
+  - "@oxc-project/types@0.163.0 || 0.164.0"
+  - "@cloudflare/workers-utils@0.59.0 || 0.60.0 || 0.63.0 || 0.65.0 || 0.67.0 || 0.67.1"
+  - wrangler@4.159.0 || 4.164.0 || 4.168.0 || 4.169.1 || 4.170.0 || 4.172.1 || 4.174.0 || 4.176.0 || 4.176.2 || 4.177.0
   - "ws@8.23.2 || 8.23.3 || 8.23.4"
   - '@rolldown/pluginutils@1.1.2'
   - "@cloudflare/workerd-darwin-64@1.20261109.1 || 1.20261208.1 || 1.20261211.1 || 1.20261217.1"
@@ -31,20 +31,15 @@ minimumReleaseAgeExclude:
   - "@rolldown/binding-openharmony-arm64@1.2.18 || 1.5.0 || 1.5.1"
   - "@rolldown/binding-win32-arm64-msvc@1.2.18 || 1.5.0 || 1.5.1"
   - "@rolldown/binding-win32-x64-msvc@1.2.18 || 1.5.0 || 1.5.1"
-  - '@vitejs/plugin-react@6.3.0'
-  - miniflare@5.20261109.0-beta || 5.20261117.0-beta || 5.20261123.1-beta || 5.20261127.1-beta || 5.20261129.0-beta || 5.20261207.1 || 5.20261210.0 || 5.20261216.0
+  - "@vitejs/plugin-react@6.3.0 || 6.4.0"
   - rolldown@1.2.18 || 1.5.0 || 1.5.1
-  - vite@8.3.7 || 8.4.3
   - workerd@1.20261109.1 || 1.20261208.1 || 1.20261211.1 || 1.20261217.1
-  - wrangler@4.159.0 || 4.164.0 || 4.168.0 || 4.169.1 || 4.170.0 || 4.172.1 || 4.174.0 || 4.176.0
-  - lucide-react@1.74.0 || 1.77.0 || 1.79.0 || 1.80.0 || 1.84.0 || 1.85.0 || 1.89.0 || 1.91.0 || 1.93.0
+  - lucide-react@1.74.0 || 1.77.0 || 1.79.0 || 1.80.0 || 1.84.0 || 1.85.0 || 1.89.0 || 1.91.0 || 1.93.0 || 1.95.0
   - '@types/node@26.6.7 || 26.6.12'
   - "@types/react@19.3.1 || 19.3.3 || 19.3.4"
-  - '@cloudflare/workers-utils@0.59.0 || 0.60.0 || 0.63.0 || 0.65.0 || 0.67.0'
-  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351 || 0.0.1778591
+  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351 || 0.0.1778591 || 0.0.1779893
   - "@rolldown/binding-wasm32-wasi@1.5.0 || 1.5.1"
   - postcss@8.5.35
-  - "@oxc-project/types@0.163.0"
   - "playwright@1.66.1"
   - "playwright-core@1.66.1"
   - "@playwright/test@1.66.1"
@@ -74,11 +69,9 @@ minimumReleaseAgeExclude:
 overrides:
   postcss: 8.5.35
   "vite>rolldown": 1.5.1
-  # Wrangler fija el SDK anterior. El parche elimina la carga del adaptador web retirado en la versión 7.
   "@types/node@26.6.12>undici-types": 8.14.1
-  "wrangler@4.176.2>cloudflare": 7.5.0
   workerd: 1.20261217.1
-  "wrangler@4.176.2>devtools-protocol": 0.0.1778591
+  "wrangler@4.177.0>devtools-protocol": 0.0.1779893
   "@cloudflare/workers-types": "5.20261217.1"
   "@jridgewell/trace-mapping": "0.3.31"
   "@oxc-project/types": "0.164.0"
@@ -97,5 +90,3 @@ overrides:
   "ws": "8.23.4"
   "youch": "4.1.1"
   "zod": "4.6.7"
-patchedDependencies:
-  wrangler@4.176.2: patches/wrangler@4.176.2.patch
