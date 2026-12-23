@@ -51,11 +51,11 @@ Un panel personal para seguir acciones internacionales y CEDEARs, leer sus notic
 - Fundamentos y técnicos de TradingView, evaluación manual de 21 indicadores, riesgo y perfil con IA.
 - Inflación anual observada, escenarios de tasas e inflación y accesos a herramientas por categoría.
 - Respaldo JSON con exportación, validación e importación confirmada.
-- Publicación automática en Cloudflare Pages después de verificar cada push a `main`.
+- Publicación automática en Cloudflare Workers después de verificar cada push a `main`.
 
 ## Tecnología
 
-React, TypeScript, Vite, Tailwind CSS, Lucide y una API en el runtime de Workers mediante el modo avanzado de Pages. No requiere cuentas de usuario ni base de datos de carteras.
+React, TypeScript, Vite, Tailwind CSS, Lucide y una API en Cloudflare Workers con Static Assets. No requiere cuentas de usuario ni base de datos de carteras.
 
 ## Desarrollo
 
@@ -77,13 +77,13 @@ pnpm run preview
 pnpm run dev
 ```
 
-La aplicación de desarrollo se abre en `http://127.0.0.1:5173`; Vite redirige `/api` al servidor Pages de `127.0.0.1:8787`. Workers AI requiere conexión a Cloudflare y su binding. El build genera el cliente y `dist/_worker.js`; `_routes.json` dirige únicamente `/api/*` al Worker.
+La aplicación de desarrollo se abre en `http://127.0.0.1:5173`; Vite redirige `/api` al Worker local de 127.0.0.1:8787. El cliente se compila en dist y Wrangler empaqueta la API por separado. Workers AI requiere conexión a Cloudflare.
 
 ## Secretos y despliegue
 
-Los secretos de GitHub Actions son `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `MARKETAUX_API_KEY`, `MARKETAUX_API_KEY_BACKUP` y `MARKETAUX_API_KEY_THIRD`. Nunca se incluyen en el frontend ni en archivos versionados. Las claves de Marketaux también deben estar configuradas como secretos de producción del proyecto Pages. El flujo sincroniza los secretos de Marketaux antes de publicar. No ejecuta despliegues desde pull requests.
+Los secretos de GitHub Actions son `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `MARKETAUX_API_KEY`, `MARKETAUX_API_KEY_BACKUP` y `MARKETAUX_API_KEY_THIRD`. Nunca se incluyen en el frontend ni en archivos versionados. El flujo sincroniza las claves de Marketaux con el Worker mediante la entrada estándar. Los pull requests solo verifican.
 
-Se reutiliza el proyecto `brujula-bursatil`, con rama de producción `main` y binding de Workers AI `AI`. Se eligió Pages porque el token de la cuenta permite gestionar Pages, pero no el despliegue independiente de Workers. No hay una segunda integración Git de Cloudflare: GitHub Actions es la única automatización.
+El Worker conserva la base de cupos y el enlace a Workers AI.
 
 El cupo de noticias usa la base `brujula-cuota-ia` enlazada como `CUOTA_IA`. Al preparar una base nueva, aplicá una vez la migración de noticias con una credencial que pueda escribir en D1 antes de publicar el Worker. El token del flujo de Pages se usa para el despliegue habitual.
 
@@ -243,3 +243,7 @@ Los commits de esta revisión incluyen `Co-authored-by: Codex <noreply@openai.co
 [Guía de uso](GUIA_DE_USO.md) · [Preguntas frecuentes](PREGUNTAS_FRECUENTES.md) · [Cómo colaborar](CONTRIBUTING.md) · [Código de conducta](CODE_OF_CONDUCT.md)
 
 El cupo compartido de Workers AI permite hasta 10 llamadas por minuto y 100 por día UTC entre perfiles, noticias y análisis. D1 reserva el lugar justo antes de invocar el modelo. Los resultados servidos desde caché no consumen lugares.
+
+## Publicación en Cloudflare
+
+GitHub Actions publica el sitio en Workers con Static Assets. Pages conserva la dirección https://brujula-bursatil.pages.dev/ y reenvía las solicitudes al Worker privado mediante un enlace de servicio. No hay redirección ni un segundo dominio público.

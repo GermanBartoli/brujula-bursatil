@@ -1,8 +1,24 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "brujula-bursatil",
-  "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-10-01",
-  "d1_databases": [{ "binding": "CUOTA_IA", "database_name": "brujula-cuota-ia", "database_id": "d437fb2c-4492-4dcf-ac6e-471882be4bf5" }],
-  "ai": { "binding": "AI" },
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "main": "worker/entry.ts",
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "CUOTA_IA",
+      "database_name": "brujula-cuota-ia",
+      "database_id": "d437fb2c-4492-4dcf-ac6e-471882be4bf5"
+    }
+  ]
 }
