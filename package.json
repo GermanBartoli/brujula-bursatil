@@ -9,7 +9,7 @@
     "preview": "wrangler dev --port 8787",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "deploy": "pnpm run build && wrangler deploy && wrangler pages deploy --cwd enlace --branch main"
+    "deploy": "pnpm run build && node enlace/preparar.mjs && wrangler deploy && wrangler pages deploy --cwd enlace --branch main"
   },
   "dependencies": {
     "lucide-react": "^1.95.0",

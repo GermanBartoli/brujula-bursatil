@@ -34,6 +34,7 @@ jobs:
           MARKETAUX_API_KEY_BACKUP: ${{ secrets.MARKETAUX_API_KEY_BACKUP }}
           MARKETAUX_API_KEY_THIRD: ${{ secrets.MARKETAUX_API_KEY_THIRD }}
         run: |
+          node enlace/preparar.mjs
           pnpm exec wrangler deploy
           node scripts/sync-cloudflare-secrets.mjs
           pnpm exec wrangler pages deploy --cwd enlace --branch main --commit-hash "$GITHUB_SHA"
