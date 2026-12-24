@@ -2,7 +2,7 @@ allowBuilds:
   esbuild: true
   workerd: true
 minimumReleaseAgeExclude:
-  - vite@8.3.7 || 8.4.3 || 8.4.5
+  - vite@8.3.7 || 8.4.3 || 8.4.5 || 8.4.6
   - miniflare@5.20261109.0-beta || 5.20261117.0-beta || 5.20261123.1-beta || 5.20261127.1-beta || 5.20261129.0-beta || 5.20261207.1 || 5.20261210.0 || 5.20261216.0 || 5.20261217.1
   - 'magic-string@1.5.2'
   - "@oxc-project/types@0.163.0 || 0.164.0"
@@ -37,7 +37,7 @@ minimumReleaseAgeExclude:
   - lucide-react@1.74.0 || 1.77.0 || 1.79.0 || 1.80.0 || 1.84.0 || 1.85.0 || 1.89.0 || 1.91.0 || 1.93.0 || 1.95.0
   - '@types/node@26.6.7 || 26.6.12'
   - "@types/react@19.3.1 || 19.3.3 || 19.3.4"
-  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351 || 0.0.1778591 || 0.0.1779893
+  - devtools-protocol@0.0.1770789 || 0.0.1774225 || 0.0.1777173 || 0.0.1778351 || 0.0.1778591 || 0.0.1779893 || 0.0.1781925
   - "@rolldown/binding-wasm32-wasi@1.5.0 || 1.5.1"
   - postcss@8.5.35
   - "playwright@1.66.1"
@@ -68,10 +68,10 @@ minimumReleaseAgeExclude:
 
 overrides:
   postcss: 8.5.35
-  "vite>rolldown": 1.5.1
+  "vite>rolldown": 1.6.0
   "@types/node@26.6.12>undici-types": 8.14.1
   workerd: 1.20261217.1
-  "wrangler@4.177.0>devtools-protocol": 0.0.1779893
+  "wrangler@4.177.0>devtools-protocol": 0.0.1781925
   "@cloudflare/workers-types": "5.20261217.1"
   "@jridgewell/trace-mapping": "0.3.31"
   "@oxc-project/types": "0.164.0"
