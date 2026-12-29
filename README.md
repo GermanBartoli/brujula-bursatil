@@ -59,6 +59,8 @@ React, TypeScript, Vite, Tailwind CSS, Lucide y una API en Cloudflare Workers co
 
 ## Desarrollo
 
+`pnpm test` usa [Bun 1.5.0](https://bun.com/docs/installation) con aislamiento por archivo. Para ejecutar las mismas pruebas con Node.js, usá `pnpm run test:node`.
+
 Requiere Node.js 24 o posterior.
 
 ```powershell
