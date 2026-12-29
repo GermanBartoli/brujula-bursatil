@@ -25,6 +25,8 @@ import {
   newsSymbol,
   parseListingQuery,
   matchesSearch,
+  matchesCountry,
+  asianCountries,
   searchText,
 } from "../src/catalog.ts";
 import type { Analysis, Article, Asset, Quote } from "../src/types";
@@ -214,10 +216,10 @@ export async function marketaux<T = unknown>(
     env.MARKETAUX_API_KEY,
   ].filter(Boolean) as string[];
   if (!keys.length) throw new ApiError(503, "Falta configurar el servicio de noticias.");
-  for (let i = 0; i < keys.length; i++) {
+  for (const clave of keys) {
     const url = new URL(`https://api.marketaux.com/v1/${path}`);
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-    url.searchParams.set("api_token", keys[i]);
+    url.searchParams.set("api_token", clave);
     if (!env.CUOTA_IA)
       throw new ApiError(503, "No se puede comprobar el cupo compartido de noticias.");
     if (!(await reservarCupo(env.CUOTA_IA, "noticias")))
@@ -233,15 +235,12 @@ export async function marketaux<T = unknown>(
     const quota =
       r.status === 429 ||
       ["usage_limit_reached", "rate_limit_reached"].includes(data.error?.code ?? "");
-    if (quota && i < keys.length - 1) continue;
-    throw new ApiError(
-      quota ? 429 : 502,
-      quota
-        ? "Se alcanzó el límite de noticias. Tus listas y gráficos siguen disponibles."
-        : "No se pudo consultar Marketaux. Intentá más tarde.",
-    );
+    if (!quota) throw new ApiError(502, "No se pudo consultar Marketaux. Intentá más tarde.");
   }
-  throw new ApiError(502, "Marketaux no devolvió datos.");
+  throw new ApiError(
+    429,
+    "Se alcanzó el límite de noticias. Tus listas y gráficos siguen disponibles.",
+  );
 }
 export function normalizeQuotes(raw: unknown): Quote[] {
   if (!Array.isArray(raw)) throw new ApiError(502, "La fuente devolvió cotizaciones inválidas.");
@@ -595,18 +594,19 @@ async function route(request: Request, env: Env): Promise<Response> {
     if (q.length < 2 || q.length > 180 || !Number.isInteger(page) || page < 1 || page > 100)
       throw new ApiError(400, "Ingresá al menos dos caracteres y una página válida.");
     const country = url.searchParams.get("country") || "";
-    if (country && !/^[a-z]{2}$/.test(country)) throw new ApiError(400, "País inválido.");
+    if (country && country !== "asia" && !/^[a-z]{2}$/.test(country))
+      throw new ApiError(400, "País inválido.");
     if (/^(?:(?:ISIN|CUSIP|FIGI)[:\s]+)?(?:US67066G1040|67066G104|BBG000BBJQV0)$/i.test(q))
       return json({
         data:
           page === 1
-            ? catalog.filter((a) => matchesSearch(a, q) && (!country || a.country === country))
+            ? catalog.filter((a) => matchesSearch(a, q) && matchesCountry(a.country, country))
             : [],
         hasMore: false,
       });
     const listing = parseListingQuery(q);
     if (listing) {
-      if (page !== 1 || (country && country !== listing.country))
+      if (page !== 1 || !matchesCountry(listing.country, country))
         return json({ data: [], hasMore: false });
       const known = catalog.find((a) => matchesSearch(a, q));
       if (known) return json({ data: [known], hasMore: false });
@@ -660,7 +660,7 @@ async function route(request: Request, env: Env): Promise<Response> {
         search: searchText(q),
         page: String(page),
         types: "equity,etf",
-        ...(country ? { countries: country === "asia" ? "cn,hk,jp,in" : country } : {}),
+        ...(country ? { countries: country === "asia" ? asianCountries.join(",") : country } : {}),
       }),
     );
     return json({
@@ -742,7 +742,9 @@ async function route(request: Request, env: Env): Promise<Response> {
                 group_similar: "true",
                 limit: "3",
                 language,
-                ...(country ? { countries: country === "asia" ? "cn,hk,jp,in" : country } : {}),
+                ...(country
+                  ? { countries: country === "asia" ? asianCountries.join(",") : country }
+                  : {}),
                 page: String(page),
               } as Record<string, string>);
               const data: Article[] = (result.data || [])
@@ -888,6 +890,7 @@ async function route(request: Request, env: Env): Promise<Response> {
       throw new ApiError(400, "Solicitud inválida.");
     }
     if (
+      !input ||
       typeof input.uuid !== "string" ||
       !/^[a-zA-Z0-9-]{1,80}$/.test(input.uuid) ||
       typeof input.symbol !== "string" ||

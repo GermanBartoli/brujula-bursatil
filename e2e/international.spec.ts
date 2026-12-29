@@ -4,10 +4,7 @@ import { catalog } from "../src/catalog";
 async function go(page: Page, name: string) {
   if (await page.getByRole("button", { name: "Abrir menú" }).isVisible())
     await page.getByRole("button", { name: "Abrir menú" }).click();
-  await page
-    .getByRole("navigation")
-    .getByRole("button", { name, exact: true })
-    .click();
+  await page.getByRole("navigation").getByRole("button", { name, exact: true }).click();
 }
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.tradingview-widget.com/embed-widget/**", (r) => r.abort());
@@ -30,19 +27,17 @@ test.beforeEach(async ({ page }) => {
             ? { data: [], warnings: [] }
             : url.pathname === "/api/quotes"
               ? {
-                  data: (url.searchParams.get("ids") || "")
-                    .split(",")
-                    .map((id) => ({
-                      id,
-                      quote: {
-                        price: 80,
-                        symbol: "VHYL.AS",
-                        currency: "EUR",
-                        asOf: "2026-11-02",
-                        change: 0,
-                        volume: 1,
-                      },
-                    })),
+                  data: (url.searchParams.get("ids") || "").split(",").map((id) => ({
+                    id,
+                    quote: {
+                      price: 80,
+                      symbol: "VHYL.AS",
+                      currency: "EUR",
+                      asOf: "2026-11-02",
+                      change: 0,
+                      volume: 1,
+                    },
+                  })),
                   warnings: [],
                 }
               : url.pathname === "/api/inflation"
@@ -54,8 +49,7 @@ test.beforeEach(async ({ page }) => {
                   }
                 : url.pathname === "/api/portfolio-analysis"
                   ? {
-                      analysis:
-                        "Cartera concentrada en VHYL. Revisar exposición interna del ETF.",
+                      analysis: "Cartera concentrada en VHYL. Revisar exposición interna del ETF.",
                     }
                   : { data: [], hasMore: false };
     await r.fulfill({ json: body });
@@ -63,20 +57,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
-test("Encuentra y registra NVIDIA alemana en EUR usando códigos de mercado", async ({
-  page,
-}) => {
-  await page
-    .getByRole("button", { name: "Agregar acción", exact: true })
-    .click();
-  for (const code of [
-    "ETR:NVD",
-    "NVD.DE",
-    "XETRA:NVD",
-    "NVD:ETR",
-    "FRA:NVD",
-    "NVD.F",
-  ]) {
+test("Encuentra y registra NVIDIA alemana en EUR usando códigos de mercado", async ({ page }) => {
+  await page.getByRole("button", { name: "Agregar acción", exact: true }).click();
+  for (const code of ["ETR:NVD", "NVD.DE", "XETRA:NVD", "NVD:ETR", "FRA:NVD", "NVD.F"]) {
     await page.getByLabel("Buscar instrumento").fill(code);
     await expect(page.locator(".search-result")).toHaveCount(1);
     await expect(page.locator(".search-result")).toContainText("EUR");
@@ -84,9 +67,7 @@ test("Encuentra y registra NVIDIA alemana en EUR usando códigos de mercado", as
       code.includes("FRA") || code.endsWith(".F") ? "Frankfurt" : "Xetra",
     );
   }
-  await page
-    .getByLabel("Buscar instrumento")
-    .fill('=GOOGLEFINANCE("ETR:NVD"; "price")');
+  await page.getByLabel("Buscar instrumento").fill('=GOOGLEFINANCE("ETR:NVD"; "price")');
   const requested = page.waitForRequest(
     (r) =>
       r.url().includes("/api/search?") &&
@@ -94,12 +75,8 @@ test("Encuentra y registra NVIDIA alemana en EUR usando códigos de mercado", as
   );
   await requested;
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
-  await expect(
-    page.getByLabel("Moneda de cotización"),
-  ).toHaveValue("EUR");
-  await expect(page.getByLabel("Moneda del precio de compra")).toHaveValue(
-    "EUR",
-  );
+  await expect(page.getByLabel("Moneda de cotización")).toHaveValue("EUR");
+  await expect(page.getByLabel("Moneda del precio de compra")).toHaveValue("EUR");
   await page.getByLabel("Cantidad de títulos").fill("2");
   await page.getByLabel(/Precio promedio/).fill("180");
   await page.getByRole("button", { name: "Guardar posición" }).click();
@@ -115,12 +92,8 @@ test("Encuentra y registra NVIDIA alemana en EUR usando códigos de mercado", as
 test("Busca AMS:VHYL, registra en otra moneda, convierte y clasifica el riesgo", async ({
   page,
 }) => {
-  await page
-    .getByRole("button", { name: "Agregar acción", exact: true })
-    .click();
-  await page
-    .getByLabel("Buscar instrumento")
-    .fill('=GOOGLEFINANCE("AMS:VHYL"; "price")');
+  await page.getByRole("button", { name: "Agregar acción", exact: true }).click();
+  await page.getByLabel("Buscar instrumento").fill('=GOOGLEFINANCE("AMS:VHYL"; "price")');
   await expect(page.locator(".search-result")).toHaveCount(1);
   await page.getByRole("button", { name: "Registrar", exact: true }).click();
   await page.getByLabel("Cantidad de títulos").fill("2");
@@ -135,24 +108,18 @@ test("Busca AMS:VHYL, registra en otra moneda, convierte y clasifica el riesgo",
   await go(page, "Riesgo y perfil");
   await expect(page.locator(".risk-bajo")).toContainText("100.0%");
   await page.getByRole("button", { name: "Analizar perfil con IA" }).click();
-  await expect(page.locator(".portfolio-analysis")).toContainText(
-    "Cartera concentrada",
-  );
+  await expect(page.locator(".portfolio-analysis")).toContainText("Cartera concentrada");
   await page.reload();
   expect(
     await page.evaluate(
-      () =>
-        JSON.parse(localStorage.getItem("brujula-bursatil:v1")!).positions[0]
-          .costCurrency,
+      () => JSON.parse(localStorage.getItem("brujula-bursatil:v1")!).positions[0].costCurrency,
     ),
   ).toBe("USD");
 });
 
 test("Filtra ETFs por país y bolsa y noticias por Asia", async ({ page }) => {
   await go(page, "Explorar mercados");
-  await page
-    .getByLabel("Tipo de instrumento", { exact: true })
-    .selectOption("etf");
+  await page.getByLabel("Tipo de instrumento", { exact: true }).selectOption("etf");
   await page.getByLabel("País", { exact: true }).selectOption("nl");
   await page.getByLabel("Bolsa", { exact: true }).selectOption("EURONEXT");
   await expect(page.locator("tbody tr")).toHaveCount(2);
@@ -166,25 +133,17 @@ test("Filtra ETFs por país y bolsa y noticias por Asia", async ({ page }) => {
   await request;
 });
 
-test("Evalúa fundamentos y navega las nuevas secciones sin desbordes", async ({
-  page,
-}) => {
+test("Evalúa fundamentos y navega las nuevas secciones sin desbordes", async ({ page }) => {
   await go(page, "Análisis financiero");
   await page.getByLabel("Valor de P/E", { exact: true }).fill("18");
   await expect(
-    page
-      .getByRole("row")
-      .filter({ has: page.getByLabel("Valor de P/E", { exact: true }) }),
+    page.getByRole("row").filter({ has: page.getByLabel("Valor de P/E", { exact: true }) }),
   ).toContainText("En referencia");
   await page.getByRole("button", { name: "Buscar otro ticker" }).click();
   await page.getByLabel("Buscar instrumento").fill("IBKR");
   await page.locator(".search-result .asset-cell").first().click();
-  await expect(
-    page.getByRole("heading", { name: /Interactive Brokers Group/ }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Valor de P/E", { exact: true })).toHaveValue(
-    "",
-  );
+  await expect(page.getByRole("heading", { name: /Interactive Brokers Group/ })).toBeVisible();
+  await expect(page.getByLabel("Valor de P/E", { exact: true })).toHaveValue("");
   for (const section of [
     "Análisis financiero",
     "Riesgo y perfil",
@@ -192,28 +151,18 @@ test("Evalúa fundamentos y navega las nuevas secciones sin desbordes", async ({
     "Calendario",
   ]) {
     await go(page, section);
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
   }
   await expect(page.locator(".inflation-history")).toContainText("2025");
   await page.getByLabel("Tasa anterior (%)", { exact: true }).fill("5");
-  await page
-    .getByLabel("Tasa nueva / escenario (%)", { exact: true })
-    .fill("4.5");
-  await page
-    .getByRole("button", { name: "Usar estos dos años en el escenario" })
-    .click();
+  await page.getByLabel("Tasa nueva / escenario (%)", { exact: true }).fill("4.5");
+  await page.getByRole("button", { name: "Usar estos dos años en el escenario" }).click();
   await page.getByLabel("Sensibilidad a tasas", { exact: false }).fill("-4");
-  await page
-    .getByLabel("Sensibilidad a inflación", { exact: false })
-    .fill("-2");
+  await page.getByLabel("Sensibilidad a inflación", { exact: false }).fill("-2");
   await expect(page.locator(".analysis")).toContainText("4.00%");
-  await expect(page.getByText("Variación de tasa:")).toContainText(
-    "-50 puntos básicos",
-  );
+  await expect(page.getByText("Variación de tasa:")).toContainText("-50 puntos básicos");
 });
 
 test("Amplía el gráfico y permite volver a la vista normal", async ({ page }) => {
@@ -229,7 +178,11 @@ test("Busca por ISIN y muestra costo y cotización en monedas explícitas", asyn
   await page.getByRole("button", { name: "Agregar acción", exact: true }).click();
   await page.getByLabel("Buscar instrumento").fill("US67066G1040");
   await expect(page.locator(".search-result")).toHaveCount(3);
-  await page.locator(".search-result").filter({ hasText: "Xetra" }).getByRole("button", { name: "Registrar", exact: true }).click();
+  await page
+    .locator(".search-result")
+    .filter({ hasText: "Xetra" })
+    .getByRole("button", { name: "Registrar", exact: true })
+    .click();
   await page.getByLabel("Cantidad de títulos").fill("2");
   await page.getByLabel(/Precio promedio/).fill("90");
   await page.getByRole("button", { name: "Guardar posición" }).click();
@@ -238,4 +191,24 @@ test("Busca por ISIN y muestra costo y cotización en monedas explícitas", asyn
   await expect(page.getByRole("columnheader", { name: "Cotización por título" })).toBeVisible();
   await expect(page.locator("tbody")).toContainText("80,00");
   await expect(page.locator("tbody")).toContainText("225,00");
+});
+
+test("La búsqueda remota respeta el filtro Asia y lo quita al elegir todos los países", async ({
+  page,
+}) => {
+  await go(page, "Explorar mercados");
+  const pais = page.getByLabel("País", { exact: true });
+  const buscar = page.getByLabel("Buscar acciones", { exact: true });
+  const esperarConsulta = () =>
+    page.waitForRequest((r) => {
+      const u = new URL(r.url());
+      return u.pathname === "/api/search" && u.searchParams.get("q") === "Toyota";
+    });
+  await pais.selectOption("asia");
+  const asia = esperarConsulta();
+  await buscar.fill("Toyota");
+  expect(new URL((await asia).url()).searchParams.get("country")).toBe("asia");
+  const todos = esperarConsulta();
+  await pais.selectOption("todos");
+  expect(new URL((await todos).url()).searchParams.has("country")).toBe(false);
 });

@@ -470,7 +470,7 @@ export default function App() {
     setSearchBusy(true);
     const timer = setTimeout(() => {
       api<{ data: Asset[]; hasMore: boolean }>(
-        `search?q=${encodeURIComponent(query.trim())}&page=${searchPage}${country === "todos" || country === "asia" ? "" : "&country=" + country}`,
+        `search?q=${encodeURIComponent(query.trim())}&page=${searchPage}${country === "todos" ? "" : "&country=" + country}`,
       )
         .then((r) => {
           if (!canceled) {
