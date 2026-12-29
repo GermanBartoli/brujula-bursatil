@@ -3,18 +3,8 @@ import { savePortfolio, type DataChange } from "./portfolioStorage";
 import { contextFor, sectorFilters, parseDomains, officialSources } from "./news";
 import { Research, RiskPanel, MacroPanel, Resources } from "./Workspace";
 import { currencies, positionValue } from "./portfolio";
-import {
-  countries,
-  matchesCountry,
-  matchesSearch,
-  newsSymbol,
-} from "./catalog";
-import {
-  loadPreferences,
-  preferencesKey,
-  type Theme,
-  type NewsFilter,
-} from "./preferences";
+import { countries, matchesCountry, matchesSearch, newsSymbol } from "./catalog";
+import { loadPreferences, preferencesKey, type Theme, type NewsFilter } from "./preferences";
 import { argentinaSeeds } from "./argentina";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -47,24 +37,8 @@ import {
 } from "lucide-react";
 import TradingWidget from "./TradingWidget";
 import { catalog, cedearSeeds } from "./catalog";
-import {
-  convert,
-  emptyData,
-  parseBackup,
-  quoteFor,
-  positionQuote,
-  storageKey,
-  totals,
-} from "./portfolio";
-import type {
-  Analysis,
-  Article,
-  Asset,
-  LocalData,
-  Market,
-  News,
-  Position,
-} from "./types";
+import { emptyData, parseBackup, quoteFor, positionQuote, storageKey, totals } from "./portfolio";
+import type { Analysis, Article, Asset, LocalData, Market, News, Position } from "./types";
 
 type Page =
   | "inicio"
@@ -77,9 +51,15 @@ type Page =
   | "riesgo"
   | "recursos";
 const pagePaths: Record<Page, string> = {
-  inicio: "/", mercados: "/mercados", noticias: "/noticias",
-  cartera: "/cartera", calendario: "/calendario", ajustes: "/ajustes",
-  analisis: "/analisis", riesgo: "/riesgo", recursos: "/recursos",
+  inicio: "/",
+  mercados: "/mercados",
+  noticias: "/noticias",
+  cartera: "/cartera",
+  calendario: "/calendario",
+  ajustes: "/ajustes",
+  analisis: "/analisis",
+  riesgo: "/riesgo",
+  recursos: "/recursos",
 };
 function pageFromUrl(): Page {
   const path = window.location.pathname.replace(/\/$/, "") || "/";
@@ -158,7 +138,9 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
       r = await fetch("/api/" + path, options);
     } catch (error) {
       if (options?.signal?.aborted) throw error;
-      throw Error("No se pudo conectar con el servicio. Revisá la conexión y volvé a intentarlo.");
+      throw Error("No se pudo conectar con el servicio. Revisá la conexión y volvé a intentarlo.", {
+        cause: error,
+      });
     }
     const data = (await r.json().catch(() => {
       throw Error("El servicio no pudo completar la consulta. Volvé a intentarlo.");
@@ -166,14 +148,10 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
       error?: string;
       warnings?: string[];
     };
-    if (!r.ok)
-      throw Error(data?.error || "No pudimos conectar con el servicio.");
+    if (!r.ok) throw Error(data?.error || "No pudimos conectar con el servicio.");
     if (cacheable && !data.warnings?.length) {
       try {
-        sessionStorage.setItem(
-          key,
-          JSON.stringify({ until: Date.now() + 1800000, data }),
-        );
+        sessionStorage.setItem(key, JSON.stringify({ until: Date.now() + 1800000, data }));
       } catch {
         /* Una cuota local agotada no impide mostrar noticias. */
       }
@@ -217,9 +195,7 @@ function Modal({
   const startedOutside = useRef(false);
   function outside(x: number, y: number) {
     const box = ref.current?.getBoundingClientRect();
-    return (
-      !!box && (x < box.left || x > box.right || y < box.top || y > box.bottom)
-    );
+    return !!box && (x < box.left || x > box.right || y < box.top || y > box.bottom);
   }
   useEffect(() => {
     const dialog = ref.current;
@@ -227,7 +203,11 @@ function Modal({
     dialog?.showModal();
     return () => {
       dialog?.close();
-      if (origen instanceof HTMLElement && origen.isConnected && document.activeElement === document.body) {
+      if (
+        origen instanceof HTMLElement &&
+        origen.isConnected &&
+        document.activeElement === document.body
+      ) {
         origen.focus({ preventScroll: true });
       }
     };
@@ -244,11 +224,7 @@ function Modal({
         startedOutside.current = false;
       }}
       onClick={(e) => {
-        if (
-          startedOutside.current &&
-          e.target === ref.current &&
-          outside(e.clientX, e.clientY)
-        )
+        if (startedOutside.current && e.target === ref.current && outside(e.clientX, e.clientY))
           onClose();
         startedOutside.current = false;
       }}
@@ -276,15 +252,7 @@ function Badge({ asset }: { asset: Asset }) {
     </span>
   );
 }
-function Empty({
-  title,
-  text,
-  action,
-}: {
-  title: string;
-  text: string;
-  action?: ReactNode;
-}) {
+function Empty({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
     <div className="empty">
       <Compass size={32} />
@@ -307,9 +275,7 @@ function NewsCard({
 }) {
   const [analysis, setAnalysis] = useState<Analysis | null>(null),
     [busy, setBusy] = useState(false);
-  const sentiment = article.entities.find(
-    (e) => e.symbol === symbol,
-  )?.sentiment_score;
+  const sentiment = article.entities.find((e) => e.symbol === symbol)?.sentiment_score;
   async function analyze() {
     setBusy(true);
     try {
@@ -339,10 +305,7 @@ function NewsCard({
           <ArrowUpRight size={16} />
         </a>
       </h3>
-      <p>
-        {article.description ||
-          "Leé la noticia completa en su fuente original."}
-      </p>
+      <p>{article.description || "Leé la noticia completa en su fuente original."}</p>
       <div className="news-bottom">
         <span
           className={`sentiment ${sentiment === undefined ? "muted" : sentiment > 0 ? "positive" : sentiment < 0 ? "negative" : "muted"}`}
@@ -356,11 +319,7 @@ function NewsCard({
                 : "Tono neutral"}
         </span>
         <button className="ai-btn" onClick={analyze} disabled={busy || !symbol}>
-          {busy ? (
-            <LoaderCircle className="spin" size={14} />
-          ) : (
-            <Sparkles size={14} />
-          )}{" "}
+          {busy ? <LoaderCircle className="spin" size={14} /> : <Sparkles size={14} />}{" "}
           {analysis ? "Volver a analizar" : "Analizar con IA"}
         </button>
       </div>
@@ -369,16 +328,13 @@ function NewsCard({
       </button>
       {analysis && (
         <div className="analysis">
-          <span className="eyebrow">
-            LECTURA CON IA · {analysis.relevancia}
-          </span>
+          <span className="eyebrow">LECTURA CON IA · {analysis.relevancia}</span>
           <p>{analysis.resumen}</p>
           <strong>Posible impacto · {analysis.sentimiento}</strong>
           <p>{analysis.impacto}</p>
           <p className="muted">{analysis.justificacion}</p>
           <small>
-            Análisis del título y extracto. No es una predicción ni una
-            recomendación de inversión.
+            Análisis del título y extracto. No es una predicción ni una recomendación de inversión.
           </small>
         </div>
       )}
@@ -406,14 +362,8 @@ export default function App() {
     [notice, setNotice] = useState("");
   const [market, setMarket] = useState<Market | null>(null),
     [marketError, setMarketError] = useState("");
-  const [assets, setAssets] = useState<Asset[]>([
-    ...catalog,
-    ...argentinaSeeds,
-    ...cedearSeeds,
-  ]);
-  const [selected, setSelected] = useState<Asset>(
-    initial.data.watchlist[0] || catalog[0],
-  );
+  const [assets, setAssets] = useState<Asset[]>([...catalog, ...argentinaSeeds, ...cedearSeeds]);
+  const [selected, setSelected] = useState<Asset>(initial.data.watchlist[0] || catalog[0]);
   const [searchOpen, setSearchOpen] = useState(false),
     [query, setQuery] = useState(""),
     [remote, setRemote] = useState<Asset[]>([]),
@@ -465,7 +415,8 @@ export default function App() {
       setStorageError(saved.error);
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.storageArea === localStorage && (event.key === storageKey || event.key === null)) refresh();
+      if (event.storageArea === localStorage && (event.key === storageKey || event.key === null))
+        refresh();
     };
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", refresh);
@@ -483,26 +434,26 @@ export default function App() {
   }, [notice]);
   useEffect(() => {
     let canceled = false;
-    Promise.allSettled([
-      api<Market>("market"),
-      api<{ data: Asset[] }>("catalog"),
-    ]).then(([m, a]) => {
-      if (canceled) return;
-      if (m.status === "fulfilled") {
-        setMarket((previous) => ({ ...m.value, global: previous?.global }));
-        const origen = reintentoMercado.current;
-        const devolverFoco = origen && document.activeElement === origen;
-        setMarketError("");
-        if (devolverFoco) requestAnimationFrame(() => {
-          if (document.activeElement === document.body || document.activeElement === origen) {
-            document.getElementById("contenido")?.focus({ preventScroll: true });
-          }
-        });
-      } else setMarketError(m.reason.message);
-      reintentoMercado.current = null;
-      setConsultandoMercado(false);
-      if (a.status === "fulfilled") setAssets(a.value.data);
-    });
+    Promise.allSettled([api<Market>("market"), api<{ data: Asset[] }>("catalog")]).then(
+      ([m, a]) => {
+        if (canceled) return;
+        if (m.status === "fulfilled") {
+          setMarket((previous) => ({ ...m.value, global: previous?.global }));
+          const origen = reintentoMercado.current;
+          const devolverFoco = origen && document.activeElement === origen;
+          setMarketError("");
+          if (devolverFoco)
+            requestAnimationFrame(() => {
+              if (document.activeElement === document.body || document.activeElement === origen) {
+                document.getElementById("contenido")?.focus({ preventScroll: true });
+              }
+            });
+        } else setMarketError(m.reason.message);
+        reintentoMercado.current = null;
+        setConsultandoMercado(false);
+        if (a.status === "fulfilled") setAssets(a.value.data);
+      },
+    );
     return () => {
       canceled = true;
     };
@@ -541,15 +492,17 @@ export default function App() {
   }, [query, searchPage, country]);
   const followed = [
     ...new Map(
-      [...data.watchlist, ...data.positions.map((p) => p.asset), selected].map(
-        (a) => [a.id, a],
-      ),
+      [...data.watchlist, ...data.positions.map((p) => p.asset), selected].map((a) => [a.id, a]),
     ).values(),
   ];
   const [sectorChoice, setSectorChoice] = useState("");
   const [sourceMode, setSourceMode] = useState("all");
   const [domains, setDomains] = useState(() => {
-    try { return parseDomains(localStorage.getItem("brujula:fuentes:v1") || "").join(","); } catch { return ""; }
+    try {
+      return parseDomains(localStorage.getItem("brujula:fuentes:v1") || "").join(",");
+    } catch {
+      return "";
+    }
   });
   const [domainDraft, setDomainDraft] = useState(domains);
   const [sourceError, setSourceError] = useState("");
@@ -581,13 +534,22 @@ export default function App() {
     .slice(newsBatch * 15, (newsBatch + 1) * 15)
     .join(",");
   const singleAsset = !customFilter && !["lista", "mercado"].includes(newsScope);
-  const etfContext = singleAsset && (newsAsset.kind === "etf" || /^(MEUD\.PA|IB01\.L)$/.test(newsAsset.symbol));
+  const etfContext =
+    singleAsset && (newsAsset.kind === "etf" || /^(MEUD\.PA|IB01\.L)$/.test(newsAsset.symbol));
   const effectiveMode = etfContext ? "sector" : newsMode;
   const newsSector = effectiveMode === "sector" ? sectorChoice || contextFor(newsAsset) : "";
   const officialKey = newsAsset.symbol.split(".")[0];
   const officialSource = singleAsset ? officialSources[officialKey] : undefined;
-  const sourceQuery = sourceMode === "official" && officialSource ? "&official=" + officialKey : sourceMode === "custom" ? "&domains=" + encodeURIComponent(domains) : "";
-  useEffect(() => { setSectorChoice(""); setSourceMode("all"); }, [newsScope]);
+  const sourceQuery =
+    sourceMode === "official" && officialSource
+      ? "&official=" + officialKey
+      : sourceMode === "custom"
+        ? "&domains=" + encodeURIComponent(domains)
+        : "";
+  useEffect(() => {
+    setSectorChoice("");
+    setSourceMode("all");
+  }, [newsScope]);
   const previousNewsFilter = useRef("");
   useEffect(() => {
     const filter = JSON.stringify([
@@ -621,11 +583,7 @@ export default function App() {
         if (!canceled)
           setNews({
             ...r[r.length - 1],
-            data: [
-              ...new Map(
-                r.flatMap((n) => n.data).map((a) => [a.url, a]),
-              ).values(),
-            ],
+            data: [...new Map(r.flatMap((n) => n.data).map((a) => [a.url, a])).values()],
             warnings: [...new Set(r.flatMap((n) => n.warnings || []))],
           });
       })
@@ -679,9 +637,7 @@ export default function App() {
               quote: NonNullable<Market["global"]>[string];
             }[];
             warnings?: string[];
-          }>(
-            "quotes?ids=" + encodeURIComponent(ids.slice(i, i + 20).join(",")),
-          );
+          }>("quotes?ids=" + encodeURIComponent(ids.slice(i, i + 20).join(",")));
           if (canceled) return;
           setMarket((m) =>
             m
@@ -689,9 +645,7 @@ export default function App() {
                   ...m,
                   global: {
                     ...m.global,
-                    ...Object.fromEntries(
-                      result.data.map((r) => [r.id, r.quote]),
-                    ),
+                    ...Object.fromEntries(result.data.map((r) => [r.id, r.quote])),
                   },
                 }
               : m,
@@ -717,9 +671,7 @@ export default function App() {
   );
   const shownAssets = useMemo(
     () =>
-      [
-        ...new Map([...assets, ...remote].map((a) => [a.id, a])).values(),
-      ].filter(
+      [...new Map([...assets, ...remote].map((a) => [a.id, a])).values()].filter(
         (a) =>
           matchesSearch(a, query) &&
           (kind === "todos" || a.kind === kind) &&
@@ -730,9 +682,8 @@ export default function App() {
     [assets, remote, query, kind, country, sector, exchange],
   );
   const newArticles =
-    news?.data.filter(
-      (a) => Date.parse(a.published_at) > Date.parse(previousVisit.current),
-    ).length || 0;
+    news?.data.filter((a) => Date.parse(a.published_at) > Date.parse(previousVisit.current))
+      .length || 0;
   useEffect(() => {
     const restore = () => {
       setPage(pageFromUrl());
@@ -751,7 +702,9 @@ export default function App() {
     if (!mobile) return;
     const boton = document.querySelector<HTMLButtonElement>(".mobile-menu");
     const menu = document.getElementById("menu-principal");
-    const destino = menu?.querySelector<HTMLButtonElement>("nav button.active") ?? menu?.querySelector<HTMLButtonElement>("nav button");
+    const destino =
+      menu?.querySelector<HTMLButtonElement>("nav button.active") ??
+      menu?.querySelector<HTMLButtonElement>("nav button");
     destino?.focus();
     const cerrar = (evento: KeyboardEvent) => {
       if (evento.key !== "Escape") return;
@@ -762,8 +715,7 @@ export default function App() {
     return () => document.removeEventListener("keydown", cerrar);
   }, [mobile]);
   function go(p: Page) {
-    if (window.location.pathname !== pagePaths[p])
-      window.history.pushState(null, "", pagePaths[p]);
+    if (window.location.pathname !== pagePaths[p]) window.history.pushState(null, "", pagePaths[p]);
     setPage(p);
     if (mobile) document.getElementById("contenido")?.focus({ preventScroll: true });
     setMobile(false);
@@ -796,8 +748,7 @@ export default function App() {
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      if (file.size > 2000000)
-        throw Error("El respaldo supera el tamaño máximo de 2 MB.");
+      if (file.size > 2000000) throw Error("El respaldo supera el tamaño máximo de 2 MB.");
       setConfirmImport(parseBackup(JSON.parse(await file.text())));
     } catch (e) {
       setNotice((e as Error).message);
@@ -805,13 +756,8 @@ export default function App() {
     if (uploadRef.current) uploadRef.current.value = "";
   }
   function assetForNews(article: Article): Asset | null {
-    if (!customFilter && newsScope !== "lista" && newsScope !== "mercado")
-      return newsAsset;
-    const known = [
-      ...(customFilter?.assets || []),
-      ...followed,
-      ...assets,
-    ].find((asset) =>
+    if (!customFilter && newsScope !== "lista" && newsScope !== "mercado") return newsAsset;
+    const known = [...(customFilter?.assets || []), ...followed, ...assets].find((asset) =>
       article.entities.some((e) => e.symbol === newsSymbol(asset)),
     );
     if (known) return known;
@@ -837,8 +783,7 @@ export default function App() {
         <div>
           <span className="eyebrow">EL CONTEXTO IMPORTA</span>
           <h2>
-            Detrás del movimiento{" "}
-            <span className="count">{news?.data.length || 0}</span>
+            Detrás del movimiento <span className="count">{news?.data.length || 0}</span>
           </h2>
         </div>
         <button className="text-btn" onClick={() => go("noticias")}>
@@ -859,10 +804,7 @@ export default function App() {
           Crear filtro
         </button>
         {customFilter && (
-          <button
-            className="secondary compact"
-            onClick={() => setFilterEditor(customFilter)}
-          >
+          <button className="secondary compact" onClick={() => setFilterEditor(customFilter)}>
             Editar filtro
           </button>
         )}
@@ -893,10 +835,22 @@ export default function App() {
           <option value="direct">Menciones directas</option>
           <option value="sector">Contexto del sector</option>
         </select>
-        {effectiveMode === "sector" && <select aria-label="Sector de noticias" value={newsSector} onChange={e => setSectorChoice(e.target.value)}>
-          {Object.keys(sectorFilters).map(s => <option key={s}>{s}</option>)}
-        </select>}
-        <select aria-label="Fuentes de noticias" value={sourceMode} onChange={e => setSourceMode(e.target.value)}>
+        {effectiveMode === "sector" && (
+          <select
+            aria-label="Sector de noticias"
+            value={newsSector}
+            onChange={(e) => setSectorChoice(e.target.value)}
+          >
+            {Object.keys(sectorFilters).map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        )}
+        <select
+          aria-label="Fuentes de noticias"
+          value={sourceMode}
+          onChange={(e) => setSourceMode(e.target.value)}
+        >
           <option value="all">Todas las fuentes</option>
           <option value="custom">Mis fuentes</option>
           {officialSource && <option value="official">Publicaciones oficiales</option>}
@@ -928,24 +882,101 @@ export default function App() {
             ))}
         </select>
         <span className="muted">
-          {sourceMode === "official" && ["NVDA", "NVD", "IBKR"].includes(officialKey) ? "Sitio oficial · hasta 12 comunicados por página" : news?.source === "Google News RSS" ? "Google News RSS · titulares de fuentes externas" : "Marketaux · hasta 3 noticias por consulta y página"} · caché de 30 min
+          {sourceMode === "official" && ["NVDA", "NVD", "IBKR"].includes(officialKey)
+            ? "Sitio oficial · hasta 12 comunicados por página"
+            : news?.source === "Google News RSS"
+              ? "Google News RSS · titulares de fuentes externas"
+              : "Marketaux · hasta 3 noticias por consulta y página"}{" "}
+          · caché de 30 min
         </span>
       </div>
       <details className="news-sources">
         <summary>Administrar fuentes personalizadas</summary>
-        <form onSubmit={e => { e.preventDefault(); try { const value = parseDomains(domainDraft).join(","); if (!value) throw Error("Agregá al menos un dominio."); localStorage.setItem("brujula:fuentes:v1", value); setDomains(value); setSourceMode("custom"); setSourceError(""); } catch (error) { setSourceError((error as Error).message); } }}>
-          <label>Dominios de noticias<input aria-label="Dominios de noticias" value={domainDraft} onChange={e => setDomainDraft(e.target.value)} placeholder="reuters.com, cnbc.com" maxLength={2000} /></label>
-          <button className="secondary" type="submit">Guardar fuentes</button>
-          <button className="text-btn" type="button" onClick={() => { try { localStorage.removeItem("brujula:fuentes:v1"); setDomains(""); setDomainDraft(""); setSourceMode("all"); setSourceError(""); } catch { setSourceError("No se pudieron borrar las fuentes locales."); } }}>Restablecer fuentes</button>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            try {
+              const value = parseDomains(domainDraft).join(",");
+              if (!value) throw Error("Agregá al menos un dominio.");
+              localStorage.setItem("brujula:fuentes:v1", value);
+              setDomains(value);
+              setSourceMode("custom");
+              setSourceError("");
+            } catch (error) {
+              setSourceError((error as Error).message);
+            }
+          }}
+        >
+          <label>
+            Dominios de noticias
+            <input
+              aria-label="Dominios de noticias"
+              value={domainDraft}
+              onChange={(e) => setDomainDraft(e.target.value)}
+              placeholder="reuters.com, cnbc.com"
+              maxLength={2000}
+            />
+          </label>
+          <button className="secondary" type="submit">
+            Guardar fuentes
+          </button>
+          <button
+            className="text-btn"
+            type="button"
+            onClick={() => {
+              try {
+                localStorage.removeItem("brujula:fuentes:v1");
+                setDomains("");
+                setDomainDraft("");
+                setSourceMode("all");
+                setSourceError("");
+              } catch {
+                setSourceError("No se pudieron borrar las fuentes locales.");
+              }
+            }}
+          >
+            Restablecer fuentes
+          </button>
         </form>
-        <p className="footnote">Hasta 8 dominios. Se guardan en este navegador y filtran la cobertura de Marketaux; un sitio no indexado puede no devolver resultados.</p>
+        <p className="footnote">
+          Hasta 8 dominios. Se guardan en este navegador y filtran la cobertura de Marketaux; un
+          sitio no indexado puede no devolver resultados.
+        </p>
         {sourceError && <p role="alert">{sourceError}</p>}
       </details>
-      {etfContext && <p className="footnote">ETF: contexto de {newsSector.toLowerCase()}. No son menciones directas ni una lista verificada de sus participaciones. Podés elegir otro sector.</p>}
-      {!singleAsset && <p className="footnote">Las acciones requieren mención visible; los ETF conocidos aportan contexto de su sector o clase de activo.</p>}
-      {officialSource && <p className="footnote"><a href={officialSource.url} target="_blank" rel="noopener noreferrer">{officialSource.name} ↗</a> · Consultá documentos y publicaciones originales. NVIDIA e IBKR se consultan directamente en el sitio oficial. Para otros emisores se muestran publicaciones indexadas; la cobertura puede ser incompleta.</p>}
-      {sourceMode === "custom" && <p className="footnote">Fuentes activas: {domains || "ninguna configurada; se muestran todas hasta guardar una fuente"}.</p>}
-      <NewsSummary articles={news?.data || []} context={newsSector || (singleAsset ? newsAsset.name : "Mercado y seguimiento")} busy={newsBusy} />
+      {etfContext && (
+        <p className="footnote">
+          ETF: contexto de {newsSector.toLowerCase()}. No son menciones directas ni una lista
+          verificada de sus participaciones. Podés elegir otro sector.
+        </p>
+      )}
+      {!singleAsset && (
+        <p className="footnote">
+          Las acciones requieren mención visible; los ETF conocidos aportan contexto de su sector o
+          clase de activo.
+        </p>
+      )}
+      {officialSource && (
+        <p className="footnote">
+          <a href={officialSource.url} target="_blank" rel="noopener noreferrer">
+            {officialSource.name} ↗
+          </a>{" "}
+          · Consultá documentos y publicaciones originales. NVIDIA e IBKR se consultan directamente
+          en el sitio oficial. Para otros emisores se muestran publicaciones indexadas; la cobertura
+          puede ser incompleta.
+        </p>
+      )}
+      {sourceMode === "custom" && (
+        <p className="footnote">
+          Fuentes activas:{" "}
+          {domains || "ninguna configurada; se muestran todas hasta guardar una fuente"}.
+        </p>
+      )}
+      <NewsSummary
+        articles={news?.data || []}
+        context={newsSector || (singleAsset ? newsAsset.name : "Mercado y seguimiento")}
+        busy={newsBusy}
+      />
       {newsBusy ? (
         <div className="loading">
           <LoaderCircle className="spin" />
@@ -956,10 +987,7 @@ export default function App() {
           title="Las noticias están en pausa"
           text={newsError}
           action={
-            <button
-              className="secondary"
-              onClick={() => setReload((n) => n + 1)}
-            >
+            <button className="secondary" onClick={() => setReload((n) => n + 1)}>
               Reintentar
             </button>
           }
@@ -1038,8 +1066,8 @@ export default function App() {
       </div>
       {newsMode === "sector" && (
         <p className="footnote">
-          El contexto del sector puede incluir empresas no presentes en tu
-          lista; no implica una relación directa con tu acción.
+          El contexto del sector puede incluir empresas no presentes en tu lista; no implica una
+          relación directa con tu acción.
         </p>
       )}
     </section>
@@ -1071,11 +1099,7 @@ export default function App() {
                       <strong>
                         {a.symbol}
                         <span className="kind-label">
-                          {a.kind === "cedear"
-                            ? "CEDEAR"
-                            : a.kind === "etf"
-                              ? "ETF"
-                              : "ACCIÓN"}
+                          {a.kind === "cedear" ? "CEDEAR" : a.kind === "etf" ? "ETF" : "ACCIÓN"}
                         </span>
                       </strong>
                       <small>{a.name}</small>
@@ -1104,10 +1128,7 @@ export default function App() {
                       aria-label={`${watched ? "Quitar" : "Seguir"} ${a.symbol} ${a.exchange}`}
                       onClick={() => toggleWatch(a)}
                     >
-                      <Star
-                        size={17}
-                        fill={watched ? "currentColor" : "none"}
-                      />
+                      <Star size={17} fill={watched ? "currentColor" : "none"} />
                     </button>
                     <button
                       className="icon-btn"
@@ -1147,9 +1168,15 @@ export default function App() {
   );
   return (
     <div className="app">
-      <a className="salto-contenido" href="#contenido">Saltar al contenido</a>
+      <a className="salto-contenido" href="#contenido">
+        Saltar al contenido
+      </a>
 
-      <aside id="menu-principal" aria-label="Espacio personal" className={`sidebar ${mobile ? "open" : ""}`}>
+      <aside
+        id="menu-principal"
+        aria-label="Espacio personal"
+        className={`sidebar ${mobile ? "open" : ""}`}
+      >
         <a
           className="brand"
           href="#"
@@ -1219,11 +1246,7 @@ export default function App() {
               <span className="list-dot" />
               {l}
               <span>
-                {
-                  data.watchlist.filter(
-                    (a) => (data.assignments[a.id] || "Principal") === l,
-                  ).length
-                }
+                {data.watchlist.filter((a) => (data.assignments[a.id] || "Principal") === l).length}
               </span>
             </button>
           ))}
@@ -1275,9 +1298,7 @@ export default function App() {
             <span>Mi espacio</span>
             <ChevronRight size={14} />
             <strong>
-              {page === "ajustes"
-                ? "Preferencias"
-                : navigation.find((n) => n.id === page)?.label}
+              {page === "ajustes" ? "Preferencias" : navigation.find((n) => n.id === page)?.label}
             </strong>
           </div>
           <div className="top-actions">
@@ -1297,18 +1318,14 @@ export default function App() {
             </select>
             <button
               className="search-trigger"
-                aria-label="Buscar una acción"
+              aria-label="Buscar una acción"
               onClick={() => setSearchOpen(true)}
             >
               <Search size={16} />
               <span>Buscar una acción…</span>
               <kbd>⌕</kbd>
             </button>
-            <button
-              className="icon-btn"
-              aria-label="Ver novedades"
-              onClick={() => go("noticias")}
-            >
+            <button className="icon-btn" aria-label="Ver novedades" onClick={() => go("noticias")}>
               <Bell size={18} />
               {newArticles > 0 && <span className="notification-dot" />}
             </button>
@@ -1325,12 +1342,15 @@ export default function App() {
           {marketError && (
             <div className="alert" role="alert">
               {marketError}
-              <button aria-disabled={consultandoMercado} onClick={evento => {
-                if (reintentoMercado.current) return;
-                setConsultandoMercado(true);
-                reintentoMercado.current = evento.currentTarget;
-                setReload((n) => n + 1);
-              }}>
+              <button
+                aria-disabled={consultandoMercado}
+                onClick={(evento) => {
+                  if (reintentoMercado.current) return;
+                  setConsultandoMercado(true);
+                  reintentoMercado.current = evento.currentTarget;
+                  setReload((n) => n + 1);
+                }}
+              >
                 {consultandoMercado ? "Consultando…" : "Reintentar"}
               </button>
             </div>
@@ -1342,23 +1362,20 @@ export default function App() {
           ))}
           {!!quoteWarnings.length && (
             <details className="alert">
-              <summary>
-                Algunos precios internacionales no están disponibles
-              </summary>
+              <summary>Algunos precios internacionales no están disponibles</summary>
               {quoteWarnings.map((w) => (
                 <p key={w}>{w}</p>
               ))}
               <p>
-                Se conserva la última cotización recibida de esta sesión, si
-                existe. Podés ingresar un precio manual al editar la posición.
+                Se conserva la última cotización recibida de esta sesión, si existe. Podés ingresar
+                un precio manual al editar la posición.
               </p>
             </details>
           )}
           <div className="page-heading">
             <div>
               <div className="eyebrow">
-                <span className="tiny-compass">✦</span> UNA PERSPECTIVA MÁS
-                CLARA
+                <span className="tiny-compass">✦</span> UNA PERSPECTIVA MÁS CLARA
               </div>
               <h1>
                 {
@@ -1378,24 +1395,15 @@ export default function App() {
               <p>
                 {
                   {
-                    inicio:
-                      "Tus acciones, las noticias que importan y una mirada al mercado.",
-                    mercados:
-                      "Encontrá acciones internacionales y CEDEARs. Elegí qué seguir.",
-                    noticias:
-                      "Conectá los titulares con las empresas que te interesan.",
-                    cartera:
-                      "Registrá tus posiciones y seguí su evolución desde un solo lugar.",
-                    calendario:
-                      "Eventos económicos y acceso a los próximos balances.",
-                    analisis:
-                      "Fundamentos, señales técnicas y tu lista de evaluación.",
-                    riesgo:
-                      "Distribución por valor, concentración y una lectura con IA.",
-                    recursos:
-                      "Accesos por categoría y tipos de cambio de referencia.",
-                    ajustes:
-                      "Organizá tus listas y llevá tus datos a donde quieras.",
+                    inicio: "Tus acciones, las noticias que importan y una mirada al mercado.",
+                    mercados: "Encontrá acciones internacionales y CEDEARs. Elegí qué seguir.",
+                    noticias: "Conectá los titulares con las empresas que te interesan.",
+                    cartera: "Registrá tus posiciones y seguí su evolución desde un solo lugar.",
+                    calendario: "Eventos económicos y acceso a los próximos balances.",
+                    analisis: "Fundamentos, señales técnicas y tu lista de evaluación.",
+                    riesgo: "Distribución por valor, concentración y una lectura con IA.",
+                    recursos: "Accesos por categoría y tipos de cambio de referencia.",
+                    ajustes: "Organizá tus listas y llevá tus datos a donde quieras.",
                   }[page]
                 }
               </p>
@@ -1428,9 +1436,7 @@ export default function App() {
               <div className="metric">
                 <div>
                   <span>
-                    {balance.missing
-                      ? "Valor parcial de mi cartera"
-                      : "Valor de mi cartera"}
+                    {balance.missing ? "Valor parcial de mi cartera" : "Valor de mi cartera"}
                   </span>
                   <Wallet size={16} />
                 </div>
@@ -1452,21 +1458,15 @@ export default function App() {
                   <span>Resultado estimado</span>
                   <ChartNoAxesCombined size={16} />
                 </div>
-                <strong
-                  className={balance.profit >= 0 ? "positive" : "negative"}
-                >
+                <strong className={balance.profit >= 0 ? "positive" : "negative"}>
                   {data.positions.length
                     ? balance.missing === data.positions.length
                       ? "—"
                       : format(balance.profit, data.currency)
                     : "—"}
-                  <span>
-                    {data.positions.length ? pct(balance.percent) : ""}
-                  </span>
+                  <span>{data.positions.length ? pct(balance.percent) : ""}</span>
                 </strong>
-                <small>
-                  Sin comisiones · costos y valores al cambio actual
-                </small>
+                <small>Sin comisiones · costos y valores al cambio actual</small>
               </div>
               <div className="metric">
                 <div>
@@ -1478,10 +1478,8 @@ export default function App() {
                   <span className="metric-caption">instrumentos</span>
                 </strong>
                 <small>
-                  {data.watchlist.filter((a) => a.kind === "cedear").length}{" "}
-                  CEDEARs ·{" "}
-                  {data.watchlist.filter((a) => a.kind === "accion").length}{" "}
-                  acciones
+                  {data.watchlist.filter((a) => a.kind === "cedear").length} CEDEARs ·{" "}
+                  {data.watchlist.filter((a) => a.kind === "accion").length} acciones
                 </small>
               </div>
               <div className="metric accent-metric">
@@ -1509,9 +1507,12 @@ export default function App() {
                       <div>
                         <h2>{selected.name}</h2>
                         <span>
-                          {selected.symbol} <b>·</b> {selected.exchange}{" "}
-                          <b>·</b>{" "}
-                          {selected.kind === "cedear" ? "CEDEAR" : selected.kind === "etf" ? "ETF" : "Acción"}
+                          {selected.symbol} <b>·</b> {selected.exchange} <b>·</b>{" "}
+                          {selected.kind === "cedear"
+                            ? "CEDEAR"
+                            : selected.kind === "etf"
+                              ? "ETF"
+                              : "Acción"}
                         </span>
                       </div>
                     </div>
@@ -1531,15 +1532,12 @@ export default function App() {
                     </strong>
                     <span
                       className={
-                        selectedQuote?.change != null &&
-                        selectedQuote.change < 0
+                        selectedQuote?.change != null && selectedQuote.change < 0
                           ? "negative"
                           : "positive"
                       }
                     >
-                      {selectedQuote
-                        ? pct(selectedQuote.change)
-                        : selected.currency}
+                      {selectedQuote ? pct(selectedQuote.change) : selected.currency}
                     </span>
                     <small>
                       {selectedQuote
@@ -1549,10 +1547,7 @@ export default function App() {
                         : "La disponibilidad depende del mercado"}
                     </small>
                   </div>
-                  <button
-                    className="secondary research-link"
-                    onClick={() => go("analisis")}
-                  >
+                  <button className="secondary research-link" onClick={() => go("analisis")}>
                     Ver fundamentos y evaluación de {selected.symbol}
                   </button>
                   <TradingWidget
@@ -1562,16 +1557,13 @@ export default function App() {
                   {selected.kind === "cedear" && (
                     <div className="underlying">
                       <span>
-                        Acción de origen:{" "}
-                        <strong>{selected.underlying || "Sin vincular"}</strong>
+                        Acción de origen: <strong>{selected.underlying || "Sin vincular"}</strong>
                       </span>
                       {selected.underlying && (
                         <button
                           onClick={() =>
                             choose(
-                              catalog.find(
-                                (a) => a.symbol === selected.underlying,
-                              ) || {
+                              catalog.find((a) => a.symbol === selected.underlying) || {
                                 ...selected,
                                 id: `OTROS:${selected.underlying}`,
                                 symbol: selected.underlying,
@@ -1617,19 +1609,13 @@ export default function App() {
                             <Badge asset={a} />
                             <span>
                               <strong>{a.symbol}</strong>
-                              <small>
-                                {a.kind === "cedear" ? "CEDEAR · ARS" : a.name}
-                              </small>
+                              <small>{a.kind === "cedear" ? "CEDEAR · ARS" : a.name}</small>
                             </span>
                             <span className="radar-price">
-                              <strong>
-                                {q ? format(q.price, a.currency) : "—"}
-                              </strong>
+                              <strong>{q ? format(q.price, a.currency) : "—"}</strong>
                               <small
                                 className={
-                                  q?.change != null && q.change < 0
-                                    ? "negative"
-                                    : "positive"
+                                  q?.change != null && q.change < 0 ? "negative" : "positive"
                                 }
                               >
                                 {q ? pct(q.change) : "Ver gráfico"}
@@ -1639,15 +1625,9 @@ export default function App() {
                         );
                       })
                     ) : (
-                      <Empty
-                        title="Armá tu radar"
-                        text="Marcá una estrella para empezar."
-                      />
+                      <Empty title="Armá tu radar" text="Marcá una estrella para empezar." />
                     )}
-                    <button
-                      className="radar-more"
-                      onClick={() => go("mercados")}
-                    >
+                    <button className="radar-more" onClick={() => go("mercados")}>
                       Explorar más instrumentos <ArrowUpRight size={14} />
                     </button>
                   </section>
@@ -1661,10 +1641,7 @@ export default function App() {
                       <br />
                       También por qué importa.
                     </h3>
-                    <p>
-                      Explorá el posible impacto de cada noticia con ayuda de
-                      IA.
-                    </p>
+                    <p>Explorá el posible impacto de cada noticia con ayuda de IA.</p>
                     <button onClick={() => go("noticias")}>
                       Descubrir las noticias <ArrowUpRight size={16} />
                     </button>
@@ -1676,8 +1653,7 @@ export default function App() {
               <section className="panel watch-panel">
                 <div className="section-head">
                   <h2>
-                    Mi seguimiento{" "}
-                    <span className="count">{visibleWatchlist.length}</span>
+                    Mi seguimiento <span className="count">{visibleWatchlist.length}</span>
                   </h2>
                   <select
                     aria-label="Filtrar lista"
@@ -1711,11 +1687,9 @@ export default function App() {
                   onChange={(e) => setExchange(e.target.value)}
                 >
                   <option value="todos">Todas las bolsas</option>
-                  {[...new Set([...assets, ...remote].map((a) => a.exchange))]
-                    .sort()
-                    .map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
+                  {[...new Set([...assets, ...remote].map((a) => a.exchange))].sort().map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
                 </select>
                 <div className="search-input">
                   <Search size={19} />
@@ -1784,8 +1758,7 @@ export default function App() {
                 <span>{shownAssets.length} instrumentos en esta vista</span>
                 {searchBusy && (
                   <span>
-                    <LoaderCircle className="spin" size={14} /> Consultando
-                    mercados mundiales…
+                    <LoaderCircle className="spin" size={14} /> Consultando mercados mundiales…
                   </span>
                 )}
               </div>
@@ -1821,11 +1794,10 @@ export default function App() {
                 </button>
               </div>
               <p className="footnote">
-                El catálogo inicial es una selección. Escribí al menos dos
-                caracteres para buscar en los mercados cubiertos por Marketaux.
-                Los instrumentos seleccionados y las posiciones consultan su
-                precio por bolsa. La cobertura puede ser parcial; también podés
-                registrar un precio manual.
+                El catálogo inicial es una selección. Escribí al menos dos caracteres para buscar en
+                los mercados cubiertos por Marketaux. Los instrumentos seleccionados y las
+                posiciones consultan su precio por bolsa. La cobertura puede ser parcial; también
+                podés registrar un precio manual.
               </p>
             </section>
           )}
@@ -1844,10 +1816,7 @@ export default function App() {
                       : "Agregá favoritas para personalizar este resumen."}
                   </p>
                 </div>
-                <button
-                  className="secondary"
-                  onClick={() => setReload((n) => n + 1)}
-                >
+                <button className="secondary" onClick={() => setReload((n) => n + 1)}>
                   Actualizar
                 </button>
               </div>
@@ -1863,16 +1832,11 @@ export default function App() {
                   value={riskFilter}
                   onChange={(e) => setRiskFilter(e.target.value)}
                 >
-                  {["todos", "alto", "medio", "bajo", "sin clasificar"].map(
-                    (r) => (
-                      <option key={r}>{r}</option>
-                    ),
-                  )}
+                  {["todos", "alto", "medio", "bajo", "sin clasificar"].map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
                 </select>
-                <button
-                  className="secondary"
-                  onClick={() => setSearchOpen(true)}
-                >
+                <button className="secondary" onClick={() => setSearchOpen(true)}>
                   <Plus size={16} />
                   Registrar compra
                 </button>
@@ -1895,46 +1859,35 @@ export default function App() {
                       {data.positions
                         .filter(
                           (p) =>
-                            riskFilter === "todos" ||
-                            (p.risk || "sin clasificar") === riskFilter,
+                            riskFilter === "todos" || (p.risk || "sin clasificar") === riskFilter,
                         )
                         .map((p) => {
-                          const { value, cost } = positionValue(
-                            p,
-                            market,
-                            data.currency,
-                          );
+                          const { value, cost } = positionValue(p, market, data.currency);
                           const quote = positionQuote(p, market);
                           return (
                             <tr key={p.asset.id}>
                               <td>
-                                <button
-                                  className="asset-cell"
-                                  onClick={() => choose(p.asset)}
-                                >
+                                <button className="asset-cell" onClick={() => choose(p.asset)}>
                                   <Badge asset={p.asset} />
                                   <span>
                                     <strong>{p.asset.symbol}</strong>
                                     <small>
-                                      {p.asset.kind === "cedear"
-                                        ? "CEDEAR"
-                                        : p.asset.exchange}{" "}
-                                      · {p.asset.currency}
+                                      {p.asset.kind === "cedear" ? "CEDEAR" : p.asset.exchange} ·{" "}
+                                      {p.asset.currency}
                                     </small>
                                   </span>
                                 </button>
                               </td>
                               <td>{p.quantity}</td>
                               <td>
-                                {format(
-                                  p.cost,
-                                  p.costCurrency || p.asset.currency,
-                                )}
+                                {format(p.cost, p.costCurrency || p.asset.currency)}
                                 <small>Costo total: {format(cost, data.currency)}</small>
                               </td>
                               <td>
                                 {quote ? format(quote.price, p.asset.currency) : "Sin cotización"}
-                                <small>{p.asset.exchange} · {p.asset.currency}</small>
+                                <small>
+                                  {p.asset.exchange} · {p.asset.currency}
+                                </small>
                               </td>
                               <td>
                                 {format(value, data.currency)}
@@ -1949,9 +1902,7 @@ export default function App() {
                               </td>
                               <td
                                 className={
-                                  value != null &&
-                                  cost != null &&
-                                  value - cost < 0
+                                  value != null && cost != null && value - cost < 0
                                     ? "negative"
                                     : "positive"
                                 }
@@ -1979,10 +1930,7 @@ export default function App() {
                   title="Cada camino empieza con una inversión"
                   text="Buscá una acción o CEDEAR y registrá cantidad y precio de compra. Tus posiciones no salen de este navegador."
                   action={
-                    <button
-                      className="primary"
-                      onClick={() => setSearchOpen(true)}
-                    >
+                    <button className="primary" onClick={() => setSearchOpen(true)}>
                       <Plus size={16} />
                       Mi primera posición
                     </button>
@@ -1990,12 +1938,11 @@ export default function App() {
                 />
               )}
               <p className="footnote">
-                El resultado resta el costo total al valor total, ambos en {data.currency}.
-                El costo y el valor se convierten con los tipos de cambio
-                actuales (ARS vía CCL): el resultado mide la variación en moneda
-                de origen, no la ganancia histórica por tipo de cambio. No
-                incluye comisiones, dividendos ni ajustes por splits. Las
-                posiciones sin cotización o conversión quedan fuera del total.
+                El resultado resta el costo total al valor total, ambos en {data.currency}. El costo
+                y el valor se convierten con los tipos de cambio actuales (ARS vía CCL): el
+                resultado mide la variación en moneda de origen, no la ganancia histórica por tipo
+                de cambio. No incluye comisiones, dividendos ni ajustes por splits. Las posiciones
+                sin cotización o conversión quedan fuera del total.
               </p>
             </section>
           )}
@@ -2016,20 +1963,12 @@ export default function App() {
             />
           )}
           {page === "riesgo" && (
-            <RiskPanel
-              positions={data.positions}
-              market={market}
-              currency={data.currency}
-            />
+            <RiskPanel positions={data.positions} market={market} currency={data.currency} />
           )}
           {page === "recursos" && <Resources market={market} />}
           {page === "calendario" && (
             <>
-              <MacroPanel
-                positions={data.positions}
-                market={market}
-                currency={data.currency}
-              />
+              <MacroPanel positions={data.positions} market={market} currency={data.currency} />
               <section className="panel">
                 <div className="section-head">
                   <div>
@@ -2061,9 +2000,8 @@ export default function App() {
                   symbol={selected.tv}
                 />
                 <p className="footnote">
-                  Los próximos balances se consultan en TradingView. El
-                  calendario integrado muestra eventos económicos, no una agenda
-                  personalizada de tus acciones.
+                  Los próximos balances se consultan en TradingView. El calendario integrado muestra
+                  eventos económicos, no una agenda personalizada de tus acciones.
                 </p>
               </section>
             </>
@@ -2074,19 +2012,15 @@ export default function App() {
                 <ShieldCheck size={27} />
                 <h2>Tu información, en tus manos</h2>
                 <p>
-                  Favoritas, listas y posiciones se guardan únicamente en este
-                  navegador. Para usarlas en otro dispositivo, exportá e importá
-                  un respaldo.
+                  Favoritas, listas y posiciones se guardan únicamente en este navegador. Para
+                  usarlas en otro dispositivo, exportá e importá un respaldo.
                 </p>
                 <div className="button-row">
                   <button className="primary" onClick={exportData}>
                     <ArrowDownToLine size={17} />
                     Exportar respaldo
                   </button>
-                  <button
-                    className="secondary"
-                    onClick={() => uploadRef.current?.click()}
-                  >
+                  <button className="secondary" onClick={() => uploadRef.current?.click()}>
                     <ArrowUpFromLine size={17} />
                     Importar
                   </button>
@@ -2099,31 +2033,21 @@ export default function App() {
                   onChange={(e) => importFile(e.target.files?.[0])}
                 />
                 <p className="footnote">
-                  Borrar los datos del navegador elimina el guardado. El
-                  respaldo contiene tus posiciones; compartilo solo con quien
-                  quieras.
+                  Borrar los datos del navegador elimina el guardado. El respaldo contiene tus
+                  posiciones; compartilo solo con quien quieras.
                 </p>
               </section>
               <section className="panel settings-panel">
                 <ListFilter size={27} />
                 <h2>Organizá tus listas</h2>
-                <p>
-                  Separá oportunidades, largo plazo o empresas que querés
-                  conocer.
-                </p>
+                <p>Separá oportunidades, largo plazo o empresas que querés conocer.</p>
                 <form
                   className="list-form"
                   onSubmit={(e) => {
                     e.preventDefault();
                     const name = newList.trim();
-                    if (
-                      !name ||
-                      data.lists.includes(name) ||
-                      data.lists.length >= 30
-                    ) {
-                      setNotice(
-                        "Elegí un nombre distinto. Podés crear hasta 30 listas.",
-                      );
+                    if (!name || data.lists.includes(name) || data.lists.length >= 30) {
+                      setNotice("Elegí un nombre distinto. Podés crear hasta 30 listas.");
                       return;
                     }
                     setData((d) => ({ ...d, lists: [...d.lists, name] }));
@@ -2154,9 +2078,7 @@ export default function App() {
                               ...d,
                               lists: d.lists.filter((x) => x !== l),
                               assignments: Object.fromEntries(
-                                Object.entries(d.assignments).filter(
-                                  ([, v]) => v !== l,
-                                ),
+                                Object.entries(d.assignments).filter(([, v]) => v !== l),
                               ),
                             }));
                             if (list === l) setList("Todas");
@@ -2173,48 +2095,32 @@ export default function App() {
                 <Globe2 size={27} />
                 <h2>Fuentes y cobertura</h2>
                 <p>
-                  <a
-                    href="https://www.marketaux.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="https://www.marketaux.com/" target="_blank" rel="noreferrer">
                     Marketaux
                   </a>
                   : búsqueda internacional, noticias y sentimiento.{" "}
-                  <a
-                    href="https://www.tradingview.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">
                     TradingView
                   </a>
                   : gráficos y calendario.{" "}
-                  <a
-                    href="https://data912.apidocs.ar/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="https://data912.apidocs.ar/" target="_blank" rel="noreferrer">
                     Data912
                   </a>
                   : cotizaciones orientativas de EE. UU. y CEDEARs.{" "}
-                  <a
-                    href="https://dolarapi.com/"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a href="https://dolarapi.com/" target="_blank" rel="noreferrer">
                     DolarAPI
                   </a>
                   : dólar CCL.
                 </p>
                 <p>
-                  Data912 declara fines educativos y datos que no son en tiempo
-                  real. No todos los mercados tienen cobertura. Las noticias se
-                  consultan para hasta 15 símbolos por vez.
+                  Data912 declara fines educativos y datos que no son en tiempo real. No todos los
+                  mercados tienen cobertura. Las noticias se consultan para hasta 15 símbolos por
+                  vez.
                 </p>
                 <small>
-                  Los gráficos integrados conectan tu navegador con TradingView.
-                  Las consultas de noticias envían los símbolos al servidor; las
-                  cantidades y costos permanecen locales.
+                  Los gráficos integrados conectan tu navegador con TradingView. Las consultas de
+                  noticias envían los símbolos al servidor; las cantidades y costos permanecen
+                  locales.
                 </small>
               </section>
               <section className="panel settings-panel">
@@ -2222,8 +2128,8 @@ export default function App() {
                 <h2>Hecho para crecer con vos</h2>
                 <p>Brújula Bursátil · v0.4.3</p>
                 <p>
-                  Un proyecto personal de German Bartoli, con la colaboración de
-                  Codex. Código abierto, datos personales locales.
+                  Un proyecto personal de German Bartoli, con la colaboración de Codex. Código
+                  abierto, datos personales locales.
                 </p>
                 <a
                   className="secondary"
@@ -2247,7 +2153,24 @@ export default function App() {
             <span>
               Hecho para mirar más lejos <Compass size={13} />
             </span>
-          </footer><div className="gb-credit"><a href="https://germanbartoli.pages.dev/" target="_blank" rel="noopener noreferrer" aria-label="Hecho por Germán Bartoli · Abrir portfolio"><span>Hecho por Germán Bartoli</span><img src="./german-bartoli.webp" alt="German Bartoli — Developer" width="64" height="64" loading="lazy" /></a></div>
+          </footer>
+          <div className="gb-credit">
+            <a
+              href="https://germanbartoli.pages.dev/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Hecho por Germán Bartoli · Abrir portfolio"
+            >
+              <span>Hecho por Germán Bartoli</span>
+              <img
+                src="./german-bartoli.webp"
+                alt="German Bartoli — Developer"
+                width="64"
+                height="64"
+                loading="lazy"
+              />
+            </a>
+          </div>
         </main>
       </div>
       {filterEditor && (
@@ -2255,10 +2178,7 @@ export default function App() {
           filter={filterEditor}
           assets={[
             ...new Map(
-              [...followed, ...filterEditor.assets, ...assets].map((a) => [
-                a.id,
-                a,
-              ]),
+              [...followed, ...filterEditor.assets, ...assets].map((a) => [a.id, a]),
             ).values(),
           ]}
           onClose={() => setFilterEditor(null)}
@@ -2286,10 +2206,7 @@ export default function App() {
         />
       )}
       {searchOpen && (
-        <Modal
-          title="Encontrá tu próximo horizonte"
-          onClose={() => setSearchOpen(false)}
-        >
+        <Modal title="Encontrá tu próximo horizonte" onClose={() => setSearchOpen(false)}>
           <div className="modal-body">
             <div className="search-input large">
               <Search size={20} />
@@ -2309,15 +2226,17 @@ export default function App() {
               />
             </div>
             <p className="muted">
-              Buscá por nombre, bolsa:ticker o sufijo. Ej.: ETR:NVD / NVD.DE
-              (Xetra, EUR), FRA:NVD / NVD.F (Frankfurt, EUR), NASDAQ:NVDA (EE.
-              UU., USD), AMS:VHYL. También admite fórmulas GOOGLEFINANCE.
+              Buscá por nombre, bolsa:ticker o sufijo. Ej.: ETR:NVD / NVD.DE (Xetra, EUR), FRA:NVD /
+              NVD.F (Frankfurt, EUR), NASDAQ:NVDA (EE. UU., USD), AMS:VHYL. También admite fórmulas
+              GOOGLEFINANCE.
             </p>
-            {searchBusy && (
-              <p className="muted">Buscando en mercados mundiales…</p>
-            )}
+            {searchBusy && <p className="muted">Buscando en mercados mundiales…</p>}
             {searchError && <p className="inline-error">{searchError}</p>}
-            {saveError && <p role="alert" className="inline-error">{saveError}</p>}
+            {saveError && (
+              <p role="alert" className="inline-error">
+                {saveError}
+              </p>
+            )}
             <div className="search-results">
               {shownAssets.map((a) => (
                 <div className="search-result" key={a.id}>
@@ -2342,11 +2261,7 @@ export default function App() {
                   >
                     <Star
                       size={18}
-                      fill={
-                        data.watchlist.some((x) => x.id === a.id)
-                          ? "currentColor"
-                          : "none"
-                      }
+                      fill={data.watchlist.some((x) => x.id === a.id) ? "currentColor" : "none"}
                     />
                   </button>
                   {page === "analisis" && (
@@ -2366,10 +2281,7 @@ export default function App() {
                 </div>
               ))}
               {!shownAssets.length && !searchBusy && (
-                <Empty
-                  title="Sin coincidencias"
-                  text="Probá con otro nombre o símbolo."
-                />
+                <Empty title="Sin coincidencias" text="Probá con otro nombre o símbolo." />
               )}
             </div>
           </div>
@@ -2384,13 +2296,8 @@ export default function App() {
           onSave={async (p) => {
             const saved = await setData((d) => ({
               ...d,
-              positions: [
-                ...d.positions.filter((x) => x.asset.id !== p.asset.id),
-                p,
-              ],
-              watchlist: d.watchlist.map((a) =>
-                a.id === p.asset.id ? p.asset : a,
-              ),
+              positions: [...d.positions.filter((x) => x.asset.id !== p.asset.id), p],
+              watchlist: d.watchlist.map((a) => (a.id === p.asset.id ? p.asset : a)),
             }));
             if (saved) {
               setEditing(null);
@@ -2410,15 +2317,12 @@ export default function App() {
         />
       )}
       {confirmImport && (
-        <Modal
-          title="Importar tu respaldo"
-          onClose={() => setConfirmImport(null)}
-        >
+        <Modal title="Importar tu respaldo" onClose={() => setConfirmImport(null)}>
           <div className="modal-body">
             <p>
-              Este respaldo contiene {confirmImport.watchlist.length} favoritas
-              y {confirmImport.positions.length} posiciones. Reemplazará los
-              datos actuales de este navegador.
+              Este respaldo contiene {confirmImport.watchlist.length} favoritas y{" "}
+              {confirmImport.positions.length} posiciones. Reemplazará los datos actuales de este
+              navegador.
             </p>
             <div className="button-row">
               <button className="secondary" onClick={exportData}>
@@ -2427,7 +2331,7 @@ export default function App() {
               <button
                 className="primary"
                 onClick={async () => {
-                  if (!await setData(confirmImport)) return;
+                  if (!(await setData(confirmImport))) return;
                   setSelected(confirmImport.watchlist[0] || catalog[0]);
                   setList("Todas");
                   setConfirmImport(null);
@@ -2444,11 +2348,7 @@ export default function App() {
         <div className="toast" role="status">
           <Check size={18} />
           <span>{notice}</span>
-          <button
-            className="icon-btn"
-            aria-label="Cerrar aviso"
-            onClick={() => setNotice("")}
-          >
+          <button className="icon-btn" aria-label="Cerrar aviso" onClick={() => setNotice("")}>
             <X size={16} />
           </button>
         </div>
@@ -2476,13 +2376,9 @@ function PositionModal({
       ? ""
       : position?.asset.currency || asset.currency,
   );
-  const [costCurrency, setCostCurrency] = useState(
-    position?.costCurrency || asset.currency,
-  );
+  const [costCurrency, setCostCurrency] = useState(position?.costCurrency || asset.currency);
   const [risk, setRisk] = useState(position?.risk || "");
-  const [manualPrice, setManualPrice] = useState(
-    position?.manualPrice?.toString() || "",
-  );
+  const [manualPrice, setManualPrice] = useState(position?.manualPrice?.toString() || "");
   const [quantity, setQuantity] = useState(position?.quantity.toString() || ""),
     [cost, setCost] = useState(position?.cost.toString() || ""),
     [error, setError] = useState(""),
@@ -2504,21 +2400,15 @@ function PositionModal({
       setError("Ingresá una cantidad mayor a cero y un costo válido.");
       return;
     }
-    if (underlying && !/^[A-Z0-9.^=_\-]{1,24}$/i.test(underlying)) {
+    if (underlying && !/^[A-Z0-9.^=_-]{1,24}$/i.test(underlying)) {
       setError("El símbolo de origen no es válido.");
       return;
     }
-    if (
-      manualPrice &&
-      (!Number.isFinite(Number(manualPrice)) || Number(manualPrice) <= 0)
-    ) {
+    if (manualPrice && (!Number.isFinite(Number(manualPrice)) || Number(manualPrice) <= 0)) {
       setError("El precio manual debe ser mayor a cero.");
       return;
     }
-    if (
-      !currencies.includes(quoteCurrency) ||
-      !currencies.includes(costCurrency)
-    ) {
+    if (!currencies.includes(quoteCurrency) || !currencies.includes(costCurrency)) {
       setError("Confirmá las monedas de cotización y compra.");
       return;
     }
@@ -2542,10 +2432,7 @@ function PositionModal({
     });
   }
   return (
-    <Modal
-      title={position ? "Editar posición" : "Registrar posición"}
-      onClose={onClose}
-    >
+    <Modal title={position ? "Editar posición" : "Registrar posición"} onClose={onClose}>
       <form className="modal-body position-form" onSubmit={submit}>
         <div className="asset-cell">
           <Badge asset={asset} />
@@ -2583,11 +2470,7 @@ function PositionModal({
         </label>
         <label>
           Moneda de cotización
-          <select
-            required
-            value={quoteCurrency}
-            onChange={(e) => setQuoteCurrency(e.target.value)}
-          >
+          <select required value={quoteCurrency} onChange={(e) => setQuoteCurrency(e.target.value)}>
             <option value="">Confirmá con tu broker</option>
             {currencies.map((c) => (
               <option key={c}>{c}</option>
@@ -2596,11 +2479,7 @@ function PositionModal({
         </label>
         <label>
           Moneda del precio de compra
-          <select
-            required
-            value={costCurrency}
-            onChange={(e) => setCostCurrency(e.target.value)}
-          >
+          <select required value={costCurrency} onChange={(e) => setCostCurrency(e.target.value)}>
             <option value="XXX">Elegí la moneda</option>
             {currencies.map((c) => (
               <option key={c}>{c}</option>
@@ -2617,8 +2496,7 @@ function PositionModal({
           </select>
         </label>
         <label>
-          Precio actual manual ({quoteCurrency || "confirmar moneda"}) ·
-          opcional
+          Precio actual manual ({quoteCurrency || "confirmar moneda"}) · opcional
           <input
             type="number"
             step="any"
@@ -2629,10 +2507,9 @@ function PositionModal({
           />
         </label>
         <small>
-          La cotización pertenece a {asset.exchange}. Confirmá su moneda con el
-          broker; los precios automáticos solo se usan si su moneda coincide.
-          Para otra cotización, elegí esa bolsa. El precio manual reemplaza al
-          automático hasta que lo borres.
+          La cotización pertenece a {asset.exchange}. Confirmá su moneda con el broker; los precios
+          automáticos solo se usan si su moneda coincide. Para otra cotización, elegí esa bolsa. El
+          precio manual reemplaza al automático hasta que lo borres.
         </small>
         {asset.kind === "cedear" && (
           <label>
@@ -2644,14 +2521,13 @@ function PositionModal({
               placeholder="Ej. AAPL"
             />
             <small>
-              Se usa para buscar noticias de la empresa. No convierte cantidades
-              ni aplica ratios.
+              Se usa para buscar noticias de la empresa. No convierte cantidades ni aplica ratios.
             </small>
           </label>
         )}
         <p className="footnote">
-          Si ya tenés varias compras, ingresá el total de títulos y su costo
-          promedio. Este registro no ejecuta operaciones de bolsa.
+          Si ya tenés varias compras, ingresá el total de títulos y su costo promedio. Este registro
+          no ejecuta operaciones de bolsa.
         </p>
         {(error || saveError) && (
           <p role="alert" className="inline-error">
@@ -2695,15 +2571,11 @@ function NewsFilterModal({
   const [chosen, setChosen] = useState(filter.assets.map((a) => a.id));
   const [query, setQuery] = useState("");
   const filtered = assets.filter((a) =>
-    `${a.symbol} ${a.name}`
-      .toLocaleLowerCase()
-      .includes(query.toLocaleLowerCase()),
+    `${a.symbol} ${a.name}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
   );
   return (
     <Modal
-      title={
-        filter.name ? "Editar filtro de noticias" : "Crear filtro de noticias"
-      }
+      title={filter.name ? "Editar filtro de noticias" : "Crear filtro de noticias"}
       onClose={onClose}
     >
       <form
@@ -2738,8 +2610,7 @@ function NewsFilterModal({
           />
         </label>
         <p className="muted">
-          Elegí las acciones que quieras combinar. {chosen.length}{" "}
-          seleccionadas.
+          Elegí las acciones que quieras combinar. {chosen.length} seleccionadas.
         </p>
         <div className="filter-options">
           {filtered.map((a) => (
@@ -2749,9 +2620,7 @@ function NewsFilterModal({
                 checked={chosen.includes(a.id)}
                 onChange={(e) =>
                   setChosen((ids) =>
-                    e.target.checked
-                      ? [...ids, a.id]
-                      : ids.filter((id) => id !== a.id),
+                    e.target.checked ? [...ids, a.id] : ids.filter((id) => id !== a.id),
                   )
                 }
               />
@@ -2766,11 +2635,7 @@ function NewsFilterModal({
           {!filtered.length && <p className="muted">Sin coincidencias.</p>}
         </div>
         <div className="button-row">
-          <button
-            className="primary"
-            type="submit"
-            disabled={!name.trim() || !chosen.length}
-          >
+          <button className="primary" type="submit" disabled={!name.trim() || !chosen.length}>
             Guardar filtro
           </button>
           {onDelete && (
@@ -2780,8 +2645,8 @@ function NewsFilterModal({
           )}
         </div>
         <p className="footnote">
-          Se guarda en este navegador. Los filtros de idioma y mercado también
-          se aplican a esta selección.
+          Se guarda en este navegador. Los filtros de idioma y mercado también se aplican a esta
+          selección.
         </p>
       </form>
     </Modal>

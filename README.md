@@ -61,10 +61,14 @@ React, TypeScript, Vite, Tailwind CSS, Lucide y una API en Cloudflare Workers co
 
 `pnpm test` usa [Bun 1.5.0](https://bun.com/docs/installation) con aislamiento por archivo. Para ejecutar las mismas pruebas con Node.js, usá `pnpm run test:node`.
 
-- `pnpm run lint` revisa el código. Los errores frenan la publicación y las advertencias quedan visibles.
+- `pnpm run lint` revisa el código y falla si hay errores o advertencias.
 - `pnpm run check` comprueba los tipos con Bun. La compilación conserva la validación con `tsc`.
 - `pnpm run fmt:check` revisa sin escribir los archivos JavaScript y TypeScript nuevos o modificados respecto de `HEAD`.
 - `pnpm run fmt` aplica el formato a esos archivos completos con finales CRLF. Revisá el diff antes de agregarlos al commit.
+- `pnpm run cobertura` ejecuta las pruebas y muestra la cobertura de líneas y funciones de los módulos cargados. Guarda el informe local en `coverage/lcov.info`.
+- `pnpm run verificar` ejecuta en paralelo el análisis, la validación de tipos y las pruebas con cobertura.
+
+En una copia nueva sin otros hooks, ejecutá `git config --local core.hooksPath .githooks` una vez. Antes de cada commit, Git revisa el código y el formato de los archivos preparados sin modificarlos. Si ya tenés hooks, integrá `.githooks/pre-commit` en el flujo existente.
 
 GitHub Actions comprueba el formato de los archivos del envío o de la solicitud de cambios. En ejecuciones sin una referencia anterior, revisa el último commit.
 

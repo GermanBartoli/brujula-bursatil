@@ -25,16 +25,34 @@ export function providerSymbol(id: string): string | null {
     return ["ASML", "VHYL", "VWRL"].includes(symbol) ? symbol + ".AS" : null;
   }
   // Los respaldos antiguos guardaban la plaza dentro del ticker bajo OTROS.
-  if (exchange === "OTROS" && /\.(PA|AS|BR|LS|L|DE|F|HK|T|SS|SZ|SW|TO|AX)$/.test(symbol)) return symbol;
+  if (exchange === "OTROS" && /\.(PA|AS|BR|LS|L|DE|F|HK|T|SS|SZ|SW|TO|AX)$/.test(symbol))
+    return symbol;
   if (!(exchange in suffix)) return null;
   const ticker = exchange === "HKEX" ? symbol.padStart(4, "0") : symbol;
-  return suffix[exchange] && ticker.endsWith(suffix[exchange])
-    ? ticker
-    : ticker + suffix[exchange];
+  return suffix[exchange] && ticker.endsWith(suffix[exchange]) ? ticker : ticker + suffix[exchange];
 }
 
+export type CotizacionGlobal = {
+  chart?: {
+    result?: {
+      meta: {
+        symbol: string;
+        regularMarketPrice: number;
+        regularMarketTime: number;
+        currency: string;
+        previousClose?: number;
+        regularMarketChangePercent?: number;
+        regularMarketVolume?: number;
+        instrumentType?: string;
+        longName?: string;
+        shortName?: string;
+      };
+      indicators?: { quote?: { close?: (number | null)[] }[] };
+    }[];
+  };
+};
 export function normalizeGlobal(
-  raw: any,
+  raw: CotizacionGlobal,
   expectedSymbol: string,
 ): (Quote & { currency: string; asOf: string }) | null {
   const meta = raw?.chart?.result?.[0]?.meta;
@@ -51,12 +69,12 @@ export function normalizeGlobal(
   const pence = meta.currency === "GBp" || meta.currency === "GBX";
   const price = meta.regularMarketPrice / (pence ? 100 : 1);
   const closes =
-    raw?.chart?.result?.[0]?.indicators?.quote?.[0]?.close?.filter(
-      (n: unknown) => Number.isFinite(n),
+    raw?.chart?.result?.[0]?.indicators?.quote?.[0]?.close?.filter((n: unknown) =>
+      Number.isFinite(n),
     ) || [];
-  const previous = meta.previousClose || closes.at(-2);
+  const previous = meta.previousClose || closes.at(-2) || 0;
   const change = Number.isFinite(meta.regularMarketChangePercent)
-    ? meta.regularMarketChangePercent
+    ? (meta.regularMarketChangePercent ?? null)
     : Number.isFinite(previous) && previous > 0
       ? (meta.regularMarketPrice / previous - 1) * 100
       : null;
@@ -66,9 +84,7 @@ export function normalizeGlobal(
     currency: pence ? "GBP" : meta.currency.toUpperCase(),
     asOf: new Date(meta.regularMarketTime * 1000).toISOString(),
     change,
-    volume: Number.isFinite(meta.regularMarketVolume)
-      ? meta.regularMarketVolume
-      : null,
+    volume: Number.isFinite(meta.regularMarketVolume) ? (meta.regularMarketVolume ?? null) : null,
   };
 }
 
@@ -78,7 +94,8 @@ export function normalizeFx(raw: unknown) {
   if (!Array.isArray(raw)) return { rates, date: "" };
   for (const row of raw) {
     if (
-      row && row.base === "USD" &&
+      row &&
+      row.base === "USD" &&
       /^[A-Z]{3}$/.test(row.quote) &&
       row.quote !== "ARS" &&
       Number.isFinite(row.rate) &&
@@ -92,13 +109,24 @@ export function normalizeFx(raw: unknown) {
   return { rates, date: dates.sort()[0] || "" };
 }
 
-export function validProfile(input: any): boolean {
+type PosicionPerfil = {
+  symbol: string;
+  exchange: string;
+  sector: string;
+  currency: string;
+  risk: string;
+  weight: number;
+  estimated?: boolean;
+};
+export function validProfile(input: unknown): input is { positions: PosicionPerfil[] } {
+  if (!input || typeof input !== "object" || !("positions" in input)) return false;
   return (
     Array.isArray(input?.positions) &&
     input.positions.length > 0 &&
     input.positions.length <= 100 &&
     input.positions.every(
-      (p: any) =>
+      (p: PosicionPerfil) =>
+        p != null &&
         typeof p.symbol === "string" &&
         /^[A-Z0-9.^=_-]{1,30}$/i.test(p.symbol) &&
         typeof p.exchange === "string" &&
@@ -112,8 +140,7 @@ export function validProfile(input: any): boolean {
         p.weight >= 0 &&
         p.weight <= 100,
     ) &&
-    Math.abs(
-      input.positions.reduce((sum: number, p: any) => sum + p.weight, 0) - 100,
-    ) < 0.1
+    Math.abs(input.positions.reduce((sum: number, p: PosicionPerfil) => sum + p.weight, 0) - 100) <
+      0.1
   );
 }

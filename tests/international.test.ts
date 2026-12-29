@@ -7,13 +7,7 @@ import {
   matchesSearch,
   parseListingQuery,
 } from "../src/catalog.ts";
-import {
-  convert,
-  emptyData,
-  parseBackup,
-  quoteFor,
-  totals,
-} from "../src/portfolio.ts";
+import { convert, emptyData, parseBackup, quoteFor, totals } from "../src/portfolio.ts";
 import { indicatorStatus, riskBreakdown, scenario } from "../src/insights.ts";
 import {
   normalizeFx,
@@ -21,6 +15,7 @@ import {
   providerSymbol,
   validProfile,
 } from "../worker/instruments.ts";
+import type { Asset } from "../src/types";
 import worker, { entityAsset } from "../worker/index.ts";
 import type { Market, Position } from "../src/types.ts";
 const etf = catalog.find((a) => a.id === "EURONEXT:VHYL")!;
@@ -61,10 +56,7 @@ test("Los códigos de NVIDIA distinguen Xetra, Frankfurt y Nasdaq", () => {
   }
   for (const query of ["FRA:NVD", "FWB:NVD", "XFRA:NVD", "NVD.F"])
     assert.equal(catalog.find((a) => matchesSearch(a, query))?.id, "FWB:NVD");
-  assert.equal(
-    catalog.find((a) => matchesSearch(a, "NASDAQ:NVDA"))?.currency,
-    "USD",
-  );
+  assert.equal(catalog.find((a) => matchesSearch(a, "NASDAQ:NVDA"))?.currency, "USD");
   assert.equal(newsSymbol(catalog.find((a) => a.id === "FWB:NVD")!), "NVD.F");
   assert.equal(providerSymbol("XETR:NVD"), "NVD.DE");
   assert.equal(providerSymbol("FWB:NVD"), "NVD.F");
@@ -96,19 +88,13 @@ test("La búsqueda por bolsa resuelve acciones fuera del catálogo sin recurrir 
     });
   };
   try {
-    const known = await worker.fetch(
-      new Request("https://test/api/search?q=ETR%3ANVD"),
-      env,
-    );
+    const known = await worker.fetch(new Request("https://test/api/search?q=ETR%3ANVD"), env);
     assert.equal(known.status, 200);
-    assert.equal(((await known.json()) as any).data[0].id, "XETR:NVD");
+    assert.equal(((await known.json()) as { data: Asset[] }).data[0].id, "XETR:NVD");
     assert.equal(calls.length, 0);
-    const response = await worker.fetch(
-      new Request("https://test/api/search?q=ETR%3ASIE"),
-      env,
-    );
+    const response = await worker.fetch(new Request("https://test/api/search?q=ETR%3ASIE"), env);
     assert.equal(response.status, 200);
-    const asset = ((await response.json()) as any).data[0];
+    const asset = ((await response.json()) as { data: Asset[] }).data[0];
     assert.equal(asset.id, "XETR:SIE");
     assert.equal(asset.currency, "EUR");
     assert.ok(calls[0].includes("/SIE.DE?"));
@@ -121,7 +107,7 @@ test("La búsqueda por bolsa resuelve acciones fuera del catálogo sin recurrir 
       new Request("https://test/api/search?q=ETR%3ANVD&country=us"),
       env,
     );
-    assert.deepEqual(((await conflict.json()) as any).data, []);
+    assert.deepEqual(((await conflict.json()) as { data: Asset[] }).data, []);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -157,17 +143,11 @@ test("Convierte EUR, GBP, CNY y ARS vía USD sin sumar monedas originales", () =
   assert.equal(result.profit, 32);
   const risk = riskBreakdown(positions, market, "USD");
   assert.equal(risk.total, 300);
-  assert.ok(
-    Math.abs(risk.groups.find((g) => g.risk === "alto")!.percent - 100 / 3) <
-      1e-8,
-  );
+  assert.ok(Math.abs(risk.groups.find((g) => g.risk === "alto")!.percent - 100 / 3) < 1e-8);
 });
 
 test("Separa VHYL por bolsa, valida moneda y reconoce GOOGLEFINANCE", () => {
-  assert.equal(
-    searchText('=GOOGLEFINANCE("AMS:VHYL"; "price")'),
-    "euronext:vhyl",
-  );
+  assert.equal(searchText('=GOOGLEFINANCE("AMS:VHYL"; "price")'), "euronext:vhyl");
   assert.equal(searchText('=GOOGLEFINANCE("IBKR"; "price")'), "ibkr");
   assert.equal(providerSymbol(etf.id), "VHYL.AS");
   assert.equal(providerSymbol(gbpEtf.id), "VHYL.L");
@@ -262,10 +242,7 @@ test("Riesgo excluye faltantes y muestra las posiciones sin clasificar", () => {
     "USD",
   );
   assert.equal(report.missing, 1);
-  assert.equal(
-    report.groups.find((g) => g.risk === "sin clasificar")!.percent,
-    100,
-  );
+  assert.equal(report.groups.find((g) => g.risk === "sin clasificar")!.percent, 100);
 });
 
 test("Escenario usa puntos porcentuales explícitos y no admite pérdida mayor al 100%", () => {
@@ -291,14 +268,8 @@ test("Valida la distribución enviada a IA y no permite pesos inventados", () =>
     weight: 100,
   };
   assert.equal(validProfile({ positions: [position] }), true);
-  assert.equal(
-    validProfile({ positions: [{ ...position, weight: 101 }] }),
-    false,
-  );
-  assert.equal(
-    validProfile({ positions: [{ ...position, weight: 70 }] }),
-    false,
-  );
+  assert.equal(validProfile({ positions: [{ ...position, weight: 101 }] }), false);
+  assert.equal(validProfile({ positions: [{ ...position, weight: 70 }] }), false);
   assert.equal(validProfile({ positions: [] }), false);
 });
 
@@ -357,10 +328,7 @@ test("Noticias de Asia envían países concretos y la IA recibe solo pesos", asy
     return Response.json({ data: [], meta: { found: 0 } });
   };
   try {
-    const news = await worker.fetch(
-      new Request("https://test/api/news?country=asia"),
-      env,
-    );
+    const news = await worker.fetch(new Request("https://test/api/news?country=asia"), env);
     assert.equal(news.status, 200);
     assert.equal(countries, "cn,hk,jp,in");
     const body = {
@@ -401,8 +369,7 @@ test("Noticias de Asia envían países concretos y la IA recibe solo pesos", asy
       403,
     );
     assert.equal(
-      (await worker.fetch(new Request("https://test/api/quotes?ids="), env))
-        .status,
+      (await worker.fetch(new Request("https://test/api/quotes?ids="), env)).status,
       400,
     );
   } finally {
@@ -412,19 +379,43 @@ test("Noticias de Asia envían países concretos y la IA recibe solo pesos", asy
 
 test("NVIDIA conserva sus plazas y convierte ambos importes antes de restar", () => {
   for (const id of ["FWB:NVD", "XETR:NVD"]) {
-    const asset = catalog.find(a => a.id === id)!;
-    const p = { asset, quantity: 2, cost: 193.90, updatedAt: "" };
-    const m = { ...market, global: { [id]: { symbol: providerSymbol(id)!, price: 184, currency: "EUR", asOf: "", change: null, volume: null } } };
+    const asset = catalog.find((a) => a.id === id)!;
+    const p = { asset, quantity: 2, cost: 193.9, updatedAt: "" };
+    const m = {
+      ...market,
+      global: {
+        [id]: {
+          symbol: providerSymbol(id)!,
+          price: 184,
+          currency: "EUR",
+          asOf: "",
+          change: null,
+          volume: null,
+        },
+      },
+    };
     const usd = totals([p], m, "USD");
     assert.equal(usd.value, 460);
     assert.ok(Math.abs(usd.cost - 484.75) < 1e-8);
     assert.ok(Math.abs(usd.profit + 24.75) < 1e-8);
     assert.equal(totals([p], { ...m, fx: {} }, "USD").missing, 1);
-    assert.equal(quoteFor(asset, { ...m, global: { [id]: { ...m.global[id], currency: "USD" } } }), undefined);
+    assert.equal(
+      quoteFor(asset, { ...m, global: { [id]: { ...m.global[id], currency: "USD" } } }),
+      undefined,
+    );
   }
 });
 test("ISIN y CUSIP ofrecen plazas; FIGI compuesto conserva la estadounidense", () => {
   for (const q of ["US67066G1040", "CUSIP:67066G104", "ISIN US67066G1040"])
-    assert.deepEqual(catalog.filter(a => matchesSearch(a,q)).map(a => a.id).sort(), ["FWB:NVD", "NASDAQ:NVDA", "XETR:NVD"]);
-  assert.deepEqual(catalog.filter(a => matchesSearch(a,"BBG000BBJQV0")).map(a => a.id), ["NASDAQ:NVDA"]);
+    assert.deepEqual(
+      catalog
+        .filter((a) => matchesSearch(a, q))
+        .map((a) => a.id)
+        .sort(),
+      ["FWB:NVD", "NASDAQ:NVDA", "XETR:NVD"],
+    );
+  assert.deepEqual(
+    catalog.filter((a) => matchesSearch(a, "BBG000BBJQV0")).map((a) => a.id),
+    ["NASDAQ:NVDA"],
+  );
 });

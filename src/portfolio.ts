@@ -30,25 +30,13 @@ export function validAsset(value: unknown): value is Asset {
   if (!value || typeof value !== "object") return false;
   const a = value as Asset;
   return (
-    [
-      "id",
-      "symbol",
-      "name",
-      "exchange",
-      "country",
-      "currency",
-      "sector",
-      "underlying",
-      "tv",
-    ].every(
-      (k) =>
-        typeof a[k as keyof Asset] === "string" &&
-        String(a[k as keyof Asset]).length <= 180,
+    ["id", "symbol", "name", "exchange", "country", "currency", "sector", "underlying", "tv"].every(
+      (k) => typeof a[k as keyof Asset] === "string" && String(a[k as keyof Asset]).length <= 180,
     ) &&
     ["accion", "cedear", "etf"].includes(a.kind) &&
     /^[A-Z]{3}$/.test(a.currency) &&
-    /^[A-Z0-9._:/^=\-]{1,80}$/i.test(a.id) &&
-    /^[A-Z0-9._^=\-]{1,30}$/i.test(a.symbol)
+    /^[A-Z0-9._:/^=-]{1,80}$/i.test(a.id) &&
+    /^[A-Z0-9._^=-]{1,30}$/i.test(a.symbol)
   );
 }
 export function parseBackup(value: unknown): LocalData {
@@ -72,17 +60,13 @@ export function parseBackup(value: unknown): LocalData {
         typeof p.updatedAt === "string" &&
         (p.costCurrency === undefined || currencies.includes(p.costCurrency)) &&
         (p.risk === undefined || ["alto", "medio", "bajo"].includes(p.risk)) &&
-        (p.manualPrice === undefined ||
-          (Number.isFinite(p.manualPrice) && p.manualPrice > 0)) &&
+        (p.manualPrice === undefined || (Number.isFinite(p.manualPrice) && p.manualPrice > 0)) &&
         (p.manualPriceAt === undefined ||
-          (typeof p.manualPriceAt === "string" &&
-            !Number.isNaN(Date.parse(p.manualPriceAt)))),
+          (typeof p.manualPriceAt === "string" && !Number.isNaN(Date.parse(p.manualPriceAt)))),
     ) ||
     !currencies.includes(d.currency)
   )
-    throw Error(
-      "El respaldo tiene datos inválidos o una versión incompatible.",
-    );
+    throw Error("El respaldo tiene datos inválidos o una versión incompatible.");
   if (
     new Set(d.watchlist.map((a) => a.id)).size !== d.watchlist.length ||
     new Set(d.positions.map((p) => p.asset.id)).size !== d.positions.length
@@ -91,9 +75,7 @@ export function parseBackup(value: unknown): LocalData {
   const lists =
     Array.isArray(d.lists) &&
     d.lists.length <= 30 &&
-    d.lists.every(
-      (l) => typeof l === "string" && l.length > 0 && l.length <= 40,
-    )
+    d.lists.every((l) => typeof l === "string" && l.length > 0 && l.length <= 40)
       ? [...new Set(["Principal", ...d.lists])]
       : ["Principal"];
   const assignments = Object.fromEntries(
@@ -114,10 +96,7 @@ export function parseBackup(value: unknown): LocalData {
     assignments,
   };
 }
-export function quoteFor(
-  asset: Asset,
-  market: Market | null,
-): Quote | undefined {
+export function quoteFor(asset: Asset, market: Market | null): Quote | undefined {
   const global = market?.global?.[asset.id];
   if (global && global.currency === asset.currency) return global;
   return (
@@ -155,10 +134,7 @@ export function convert(
     return null;
   return (value / source) * target;
 }
-export function positionQuote(
-  p: Position,
-  market: Market | null,
-): Quote | undefined {
+export function positionQuote(p: Position, market: Market | null): Quote | undefined {
   return p.manualPrice !== undefined
     ? {
         symbol: p.asset.symbol,
@@ -168,20 +144,10 @@ export function positionQuote(
       }
     : quoteFor(p.asset, market);
 }
-export function positionValue(
-  p: Position,
-  market: Market | null,
-  currency: string,
-) {
+export function positionValue(p: Position, market: Market | null, currency: string) {
   const q = positionQuote(p, market);
   const value = q
-    ? convert(
-        q.price * p.quantity,
-        p.asset.currency,
-        currency,
-        market?.ccl ?? null,
-        market?.fx,
-      )
+    ? convert(q.price * p.quantity, p.asset.currency, currency, market?.ccl ?? null, market?.fx)
     : null;
   const cost = convert(
     p.cost * p.quantity,
@@ -192,11 +158,7 @@ export function positionValue(
   );
   return { value, cost };
 }
-export function totals(
-  positions: Position[],
-  market: Market | null,
-  currency: string,
-) {
+export function totals(positions: Position[], market: Market | null, currency: string) {
   let value = 0,
     cost = 0,
     missing = 0;

@@ -39,10 +39,7 @@ test("Prioriza respaldo y usa la clave principal al agotarse su cuota", async ()
   const fake = async (input: RequestInfo | URL) => {
     calls.push(String(input));
     return calls.length === 1
-      ? Response.json(
-          { error: { code: "usage_limit_reached" } },
-          { status: 429 },
-        )
+      ? Response.json({ error: { code: "usage_limit_reached" } }, { status: 429 })
       : Response.json({ data: [] });
   };
   await marketaux(env, "news/all", {}, fake as typeof fetch);
@@ -72,10 +69,7 @@ test("Valida respuestas y no transforma precios ausentes en ceros", () => {
     ]),
     [{ symbol: "NVDA", price: 100, change: 2, volume: null }],
   );
-  assert.equal(
-    sanitizeArticle({ uuid: "a", title: "x", url: "javascript:alert(1)" }),
-    null,
-  );
+  assert.equal(sanitizeArticle({ uuid: "a", title: "x", url: "javascript:alert(1)" }), null);
   assert.throws(() => parseAnalysis({ response: "sin datos" }));
   const a = parseAnalysis({
     response:
@@ -83,28 +77,15 @@ test("Valida respuestas y no transforma precios ausentes en ceros", () => {
   });
   assert.equal(a.sentimiento, "positivo");
   assert.deepEqual(parseAnalysis({ response: a }), a);
-  assert.deepEqual(
-    parseAnalysis({ choices: [{ message: { content: JSON.stringify(a) } }] }),
-    a,
-  );
+  assert.deepEqual(parseAnalysis({ choices: [{ message: { content: JSON.stringify(a) } }] }), a);
 });
 test("Rechaza símbolos inválidos, métodos incorrectos y análisis entre sitios", async () => {
   assert.equal(
-    (
-      await worker.fetch(
-        new Request("https://test/api/news?symbols=%3Cscript%3E"),
-        env,
-      )
-    ).status,
+    (await worker.fetch(new Request("https://test/api/news?symbols=%3Cscript%3E"), env)).status,
     400,
   );
   assert.equal(
-    (
-      await worker.fetch(
-        new Request("https://test/api/news", { method: "DELETE" }),
-        env,
-      )
-    ).status,
+    (await worker.fetch(new Request("https://test/api/news", { method: "DELETE" }), env)).status,
     405,
   );
   assert.equal(
@@ -127,10 +108,7 @@ test("La tercera clave recibe la consulta cuando se agota el respaldo", async ()
   const fake = async (input: RequestInfo | URL) => {
     keys.push(new URL(String(input)).searchParams.get("api_token")!);
     return keys.length < 3
-      ? Response.json(
-          { error: { code: "usage_limit_reached" } },
-          { status: 429 },
-        )
+      ? Response.json({ error: { code: "usage_limit_reached" } }, { status: 429 })
       : Response.json({ data: [] });
   };
   await marketaux(
@@ -139,11 +117,7 @@ test("La tercera clave recibe la consulta cuando se agota el respaldo", async ()
     {},
     fake as typeof fetch,
   );
-  assert.deepEqual(keys, [
-    "respaldo-prueba",
-    "tercera-prueba",
-    "secreto-prueba",
-  ]);
+  assert.deepEqual(keys, ["respaldo-prueba", "tercera-prueba", "secreto-prueba"]);
 });
 
 test("Noticias por empresa: caché compartida, paginación, deduplicación y errores parciales", async () => {
@@ -170,10 +144,7 @@ test("Noticias por empresa: caché compartida, paginación, deduplicación y err
       `${symbol}:${page}:${url.searchParams.get("language")}:${url.searchParams.get("countries") || ""}`,
     );
     if (symbol === "FAIL")
-      return Response.json(
-        { error: { code: "invalid_api_token" } },
-        { status: 401 },
-      );
+      return Response.json({ error: { code: "invalid_api_token" } }, { status: 401 });
     return Response.json({
       meta: { found: 6, limit: 3 },
       data: [
@@ -200,13 +171,14 @@ test("Noticias por empresa: caché compartida, paginación, deduplicación y err
       env,
     );
     assert.equal(response.status, 200);
-    return response.json() as Promise<any>;
+    return response.json() as Promise<{
+      data: { uuid: string; entities: unknown[] }[];
+      hasMore: boolean;
+      warnings: string[];
+    }>;
   };
   try {
-    const [first, concurrent] = await Promise.all([
-      get("AAPL,NVDA"),
-      get("NVDA,AAPL"),
-    ]);
+    const [first, concurrent] = await Promise.all([get("AAPL,NVDA"), get("NVDA,AAPL")]);
     assert.equal(calls.length, 2);
     assert.ok(calls.every((c) => c.endsWith(":en:")));
     assert.equal(first.data.length, 3);
@@ -218,7 +190,7 @@ test("Noticias por empresa: caché compartida, paginación, deduplicación y err
     const second = await get("AAPL", 2);
     assert.equal(calls.length, 3);
     assert.equal(second.hasMore, false);
-    assert.ok(second.data.every((a: any) => a.uuid.endsWith("-2")));
+    assert.ok(second.data.every((a) => a.uuid.endsWith("-2")));
     const partial = await get("AAPL,FAIL");
     assert.equal(partial.data.length, 2);
     assert.equal(partial.warnings.length, 1);
@@ -235,39 +207,22 @@ test("Noticias por empresa: caché compartida, paginación, deduplicación y err
     );
     assert.equal(calls.length, beforeFilters + 1);
     assert.equal(
-      (
-        await worker.fetch(
-          new Request("https://test/api/news?language=fr"),
-          env,
-        )
-      ).status,
+      (await worker.fetch(new Request("https://test/api/news?language=fr"), env)).status,
       400,
     );
     assert.equal(
-      (await worker.fetch(new Request("https://test/api/news?country=xx"), env))
-        .status,
+      (await worker.fetch(new Request("https://test/api/news?country=xx"), env)).status,
       400,
     );
     const beforeBoth = calls.length;
-    await worker.fetch(
-      new Request("https://test/api/news?symbols=AAPL&language=en,es"),
-      env,
-    );
+    await worker.fetch(new Request("https://test/api/news?symbols=AAPL&language=en,es"), env);
     assert.equal(calls.length, beforeBoth + 1);
     assert.ok(calls.at(-1)?.endsWith(":en,es:"));
-    await worker.fetch(
-      new Request("https://test/api/news?symbols=AAPL&language=en,es"),
-      env,
-    );
+    await worker.fetch(new Request("https://test/api/news?symbols=AAPL&language=en,es"), env);
     assert.equal(calls.length, beforeBoth + 1);
     assert.ok(!partial.warnings[0].includes("secreto-prueba"));
     assert.equal(
-      (
-        await worker.fetch(
-          new Request("https://test/api/news?symbols=AAPL&page=0"),
-          env,
-        )
-      ).status,
+      (await worker.fetch(new Request("https://test/api/news?symbols=AAPL&page=0"), env)).status,
       400,
     );
   } finally {
@@ -298,13 +253,17 @@ test("Mercado y catálogo conservan las fuentes válidas si fallan los CEDEARs o
   });
   Object.defineProperty(globalThis, "caches", {
     configurable: true,
-    value: { default: {
-      match: async (r: Request) => {
-        peticionesCache.push(r.url);
-        return new Response("contenido incompleto");
+    value: {
+      default: {
+        match: async (r: Request) => {
+          peticionesCache.push(r.url);
+          return new Response("contenido incompleto");
+        },
+        put: async () => {
+          throw new Error("Caché no disponible");
+        },
       },
-      put: async () => { throw new Error("Caché no disponible"); },
-    } },
+    },
   });
   t.mock.method(globalThis, "fetch", async (entrada: URL | string) => {
     const ruta = new URL(entrada).pathname;
@@ -312,22 +271,34 @@ test("Mercado y catálogo conservan las fuentes válidas si fallan los CEDEARs o
     if (ruta.endsWith("/arg_cedears")) return Response.json({ error: "datos no disponibles" });
     if (ruta.endsWith("/arg_stocks")) return Response.json([]);
     if (ruta.endsWith("/contadoconliqui")) return Response.json({ venta: 1234 });
-    if (ruta.endsWith("/rates")) return Response.json([null, { base:"USD", quote:"EUR", rate:0.9, date:"2026-11-20" }]);
+    if (ruta.endsWith("/rates"))
+      return Response.json([null, { base: "USD", quote: "EUR", rate: 0.9, date: "2026-11-20" }]);
     throw Error("Fuente inesperada");
   });
   const mercado = await worker.fetch(new Request(origen + "/api/market"), env);
   assert.equal(mercado.status, 200);
-  const datos = await mercado.json() as { usa: Array<{symbol:string}>, cedears: unknown[], warnings: string[], ccl:number, fx:Record<string,number> };
-  assert.deepEqual(datos.usa.map(q => q.symbol), ["AAPL"]);
+  const datos = (await mercado.json()) as {
+    usa: Array<{ symbol: string }>;
+    cedears: unknown[];
+    warnings: string[];
+    ccl: number;
+    fx: Record<string, number>;
+  };
+  assert.deepEqual(
+    datos.usa.map((q) => q.symbol),
+    ["AAPL"],
+  );
   assert.equal(datos.ccl, 1234);
   assert.equal(datos.fx.EUR, 0.9);
   assert.deepEqual(datos.cedears, []);
   assert.deepEqual(datos.warnings, ["Cotizaciones de CEDEARs no disponibles."]);
   const catalogo = await worker.fetch(new Request(origen + "/api/catalog"), env);
   assert.equal(catalogo.status, 200);
-  const listado = await catalogo.json() as { data: Array<{kind:string}> };
-  assert.ok(listado.data.some(a => a.kind === "cedear"));
-  assert.ok(peticionesCache.length >= 2 && peticionesCache.every(u => new URL(u).origin === origen));
+  const listado = (await catalogo.json()) as { data: Array<{ kind: string }> };
+  assert.ok(listado.data.some((a) => a.kind === "cedear"));
+  assert.ok(
+    peticionesCache.length >= 2 && peticionesCache.every((u) => new URL(u).origin === origen),
+  );
 });
 
 test("el cupo global cuenta llamadas reales por minuto y día UTC", async () => {
@@ -335,10 +306,15 @@ test("el cupo global cuenta llamadas reales por minuto y día UTC", async () => 
   db.exec(readFileSync(new URL("../migrations/0001_cuota_ia.sql", import.meta.url), "utf8"));
   const binding = { prepare: (sql: string) => ({ first: async () => db.prepare(sql).get() }) };
   let llamadas = 0;
-  const ia = iaConCupo({ ...env, CUOTA_IA: binding as unknown as D1Database,
-    AI: { run: async () => ++llamadas } });
-  const resultados = await Promise.allSettled(Array.from({ length: 12 }, () => ia.run("prueba", {})));
-  assert.equal(resultados.filter(r => r.status === "fulfilled").length, 10);
+  const ia = iaConCupo({
+    ...env,
+    CUOTA_IA: binding as unknown as D1Database,
+    AI: { run: async () => ++llamadas },
+  });
+  const resultados = await Promise.allSettled(
+    Array.from({ length: 12 }, () => ia.run("prueba", {})),
+  );
+  assert.equal(resultados.filter((r) => r.status === "fulfilled").length, 10);
   db.exec("UPDATE cuota_ia SET minuto=minuto-1, llamadas_dia=99");
   await ia.run("prueba", {});
   await assert.rejects(ia.run("prueba", {}), { status: 429 });
@@ -350,15 +326,21 @@ test("el cupo global cuenta llamadas reales por minuto y día UTC", async () => 
 test("comparte la cuota de noticias entre rutas y cuenta cada reintento", async () => {
   const db = new DatabaseSync(":memory:");
   try {
-    db.exec(readFileSync(new URL("../migrations/0002_cuota_noticias.sql", import.meta.url), "utf8"));
+    db.exec(
+      readFileSync(new URL("../migrations/0002_cuota_noticias.sql", import.meta.url), "utf8"),
+    );
     const binding = { prepare: (sql: string) => ({ first: async () => db.prepare(sql).get() }) };
     const entorno = { ...env, CUOTA_IA: binding as unknown as D1Database };
     let llamadas = 0;
     const proveedor = async () => {
       llamadas++;
-      return Response.json(llamadas === 20 ? { error: { code: "rate_limit_reached" } } : { data: [] });
+      return Response.json(
+        llamadas === 20 ? { error: { code: "rate_limit_reached" } } : { data: [] },
+      );
     };
-    await Promise.all(Array.from({ length: 19 }, () => marketaux(entorno, "news/all", {}, proveedor)));
+    await Promise.all(
+      Array.from({ length: 19 }, () => marketaux(entorno, "news/all", {}, proveedor)),
+    );
     await assert.rejects(marketaux(entorno, "entity/search", {}, proveedor), { status: 429 });
     assert.equal(llamadas, 20);
     db.exec("UPDATE cuota_noticias SET minuto=minuto-1, llamadas_dia=79");
@@ -366,16 +348,20 @@ test("comparte la cuota de noticias entre rutas y cuenta cada reintento", async 
     await assert.rejects(marketaux(entorno, "news/all", {}, proveedor), { status: 429 });
     db.exec("UPDATE cuota_noticias SET dia=dia-1");
     await marketaux(entorno, "news/all", {}, proveedor);
-    await assert.rejects(marketaux({ ...env, CUOTA_IA: undefined }, "news/all", {}, proveedor), { status: 503 });
+    await assert.rejects(marketaux({ ...env, CUOTA_IA: undefined }, "news/all", {}, proveedor), {
+      status: 503,
+    });
     assert.equal(llamadas, 22);
   } finally {
     db.close();
   }
 });
 
-test("El catálogo puede terminar mientras otra solicitud de mercado sigue pendiente", async t => {
+test("El catálogo puede terminar mientras otra solicitud de mercado sigue pendiente", async (t) => {
   let desbloquear!: () => void;
-  const bloqueo = new Promise<void>(resolver => { desbloquear = resolver; });
+  const bloqueo = new Promise<void>((resolver) => {
+    desbloquear = resolver;
+  });
   let primera = true;
   t.mock.method(globalThis, "fetch", async (entrada: URL | string) => {
     if (primera) {
@@ -387,12 +373,12 @@ test("El catálogo puede terminar mientras otra solicitud de mercado sigue pendi
   const origen = "https://consultas.example";
   const mercado = worker.fetch(new Request(origen + "/api/market"), env);
   let terminoElCatalogo = false;
-  const catalogo = worker.fetch(new Request(origen + "/api/catalog"), env).then(respuesta => {
+  const catalogo = worker.fetch(new Request(origen + "/api/catalog"), env).then((respuesta) => {
     terminoElCatalogo = true;
     return respuesta;
   });
   try {
-    await new Promise<void>(resolver => setImmediate(resolver));
+    await new Promise<void>((resolver) => setImmediate(resolver));
     assert.ok(terminoElCatalogo);
   } finally {
     desbloquear();
