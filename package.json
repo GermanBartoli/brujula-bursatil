@@ -19,12 +19,12 @@
     "deploy": "pnpm run build && node enlace/preparar.mjs && wrangler deploy && wrangler pages deploy --cwd enlace --branch main"
   },
   "dependencies": {
-    "lucide-react": "^1.96.0",
+    "lucide-react": "^1.97.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261223.1",
+    "@cloudflare/workers-types": "^5.20261229.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
