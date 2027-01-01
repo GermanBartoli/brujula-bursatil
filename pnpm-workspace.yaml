@@ -66,8 +66,10 @@ minimumReleaseAgeExclude:
   - "typescript@7.1.2"
   - "@typescript/typescript-android-arm64@7.1.2"
   - "@speed-highlight/core@2.2.6"
+  - enhanced-resolve@5.28.0
 
 overrides:
+  "enhanced-resolve": 5.28.0
   postcss: 8.5.35
   "vite>rolldown": 1.6.0
   "@types/node@26.6.12>undici-types": 8.14.1
